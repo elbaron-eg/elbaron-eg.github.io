@@ -2581,7 +2581,7 @@ window.APP_CONFIG={
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signOut as fbOut} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,doc as fdoc0,collection as fcol0,getDoc,getDocs,query,orderBy as forder,limit as flimit,where as fwhere,writeBatch,onSnapshot} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,doc as fdoc0,collection as fcol0,getDoc,getDocs,query,orderBy as forder,limit as flimit,where as fwhere,writeBatch,onSnapshot,updateDoc,deleteField,FieldPath} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const fdoc=(d,p,...r)=>fdoc0(d,DM.path(p),...r),fcol=(d,p,...r)=>fcol0(d,DM.path(p),...r);
 const FA=initializeApp(window.APP_CONFIG.firebase),AUTH=getAuth(FA),FS=initializeFirestore(FA,{});
 window.__fsRaw={FS,doc:fdoc0,col:fcol0,getDocs,getDoc,writeBatch};
@@ -3943,7 +3943,14 @@ try{const _tt=()=>{const v=document.querySelector('.wlaunch')?'البارون':'
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[data-shw]');if(!a||e.ctrlKey||e.metaKey)return;e.preventDefault();e.stopImmediatePropagation();const h=a.getAttribute('href');try{sessionStorage.setItem('elb_shw',/team=1/.test(h)?'team':'acct');sessionStorage.removeItem('elb_pick')}catch(x){}sysGo(()=>{location.href=h},1,a.dataset.shw)},true);
 document.addEventListener('click',e=>{const t=e.target;if(t.closest('#av')){W.acct=!W.acct;W.bell=false;renderBell();acctMenu();return}
   const b=t.closest('#acctp [data-ac]');if(!b)return;e.stopImmediatePropagation();const v=b.dataset.ac;W.acct=false;acctMenu();
-  if(v==='sys')openLaunch(0);else if(v==='theme'){const th=$('#thBtn')||document.querySelector('[data-go="theme"]');if(th)th.click()}else if(v==='out'){try{localStorage.removeItem('elb_auth')}catch(x){}fbOut(AUTH).then(()=>location.href='index.html').catch(()=>location.href='index.html')}},true);
+  if(v==='sys')openLaunch(0);else if(v==='theme'){const th=$('#thBtn')||document.querySelector('[data-go="theme"]');if(th)th.click()}else if(v==='out'){whLogout()}},true);
+/* 10 ديسمبر: الخروج يوقف إشعارات هذا الجهاز، ويُعلِّم صفحة الأقساط بمسح بياناتها المحفوظة (المشكلتان 5 و29) */
+async function whLogout(){const tm=ms=>new Promise(r=>setTimeout(r,ms));let tok='';try{tok=localStorage.getItem('elb_push_tok')||''}catch(e){}
+  const uid=AUTH.currentUser&&AUTH.currentUser.uid;
+  if(tok&&uid){try{await Promise.race([updateDoc(fdoc0(FS,'push',uid),new FieldPath('tokens',tok),deleteField()),tm(4000)])}catch(e){}
+    try{await Promise.race([(async()=>{const m=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');if(await m.isSupported())await m.deleteToken(m.getMessaging(FA))})(),tm(4000)])}catch(e){}}
+  try{localStorage.removeItem('elb_push_tok');localStorage.setItem('elb_wipe','1');localStorage.removeItem('elb_nm');localStorage.removeItem('elb_auth')}catch(x){}
+  try{await fbOut(AUTH)}catch(x){}location.href='index.html'}
 /* ===== الجرد ===== */
 function newInv(){return {step:1,scope:'all',kind:'all',cats:[],pick:[],sq:'',d:today(),rows:{},note:'',ph:[],q:'',only:'',to:'all',ppl:[],busy:false,done:null,editId:null}}
 let _invU=null;

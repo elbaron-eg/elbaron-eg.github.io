@@ -1876,7 +1876,7 @@ window.APP_CONFIG={
 <script type="module">
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,sendPasswordResetEmail,setPersistence,browserLocalPersistence,browserSessionPersistence,EmailAuthProvider,reauthenticateWithCredential,updatePassword} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {initializeFirestore,persistentLocalCache,doc as fdoc0,collection as fcol0,getDocs,getDoc,setDoc,updateDoc,deleteDoc,onSnapshot as fsnap,query,orderBy as forder,limit as flimit,where as fwhere,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeFirestore,persistentLocalCache,clearIndexedDbPersistence,deleteField,FieldPath,doc as fdoc0,collection as fcol0,getDocs,getDoc,setDoc,updateDoc,deleteDoc,onSnapshot as fsnap,query,orderBy as forder,limit as flimit,where as fwhere,writeBatch} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 const fdoc=(d,p,...r)=>fdoc0(d,DM.path(p),...r),fcol=(d,p,...r)=>fcol0(d,DM.path(p),...r);
 
 const CFG=window.APP_CONFIG||{};
@@ -1885,6 +1885,8 @@ function bnName(){const bn=document.documentElement.dataset.bn;if(bn==='Y1'&&BRA
 const CONFIGURED=!!(CFG.firebase&&CFG.firebase.apiKey&&!String(CFG.firebase.apiKey).includes('ضع'));
 let FA=null,FS=null,AUTH=null;
 if(CONFIGURED){FA=initializeApp(CFG.firebase);AUTH=getAuth(FA);try{FS=initializeFirestore(FA,{localCache:persistentLocalCache()})}catch(e){FS=initializeFirestore(FA,{})}}
+/* 10 ديسمبر: بعد تسجيل الخروج تُمسح نسخة البيانات المحفوظة على الجهاز قبل أي استخدام (المشكلة 29) */
+if(FS){let w='';try{w=localStorage.getItem('elb_wipe')||''}catch(e){}if(w==='1'){try{await clearIndexedDbPersistence(FS);localStorage.removeItem('elb_wipe')}catch(e){}}}
 window.__fsRaw={get FS(){return FS},doc:fdoc0,col:fcol0,getDocs,getDoc,writeBatch};
 const wrapDoc=s=>({id:s.id,exists:s.exists(),data:()=>s.data(),metadata:s.metadata});
 const mkq=(ref,cons)=>({
@@ -2126,6 +2128,7 @@ const authMsg=e=>AUTH_ERR[e&&e.code]||'حدث خطأ، يُرجى المحاول
 function pwIssue(p){if(p.length<8)return 'يجب ألا تقل كلمة المرور عن 8 أحرف';if(!/[0-9]/.test(p)||!/[A-Za-z؀-ۿ]/.test(p))return 'يجب أن تحتوي كلمة المرور على حروف وأرقام';return ''}
 function genPw(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ',n='23456789',all=a+n+'@#$%';const r=c=>c[crypto.getRandomValues(new Uint32Array(1))[0]%c.length];let p=r(a)+r(n);for(let i=0;i<8;i++)p+=r(all);return p.split('').sort(()=>Math.random()-.5).join('')}
 const G={email:'',pw:'',pw2:'',name:'',remember:true,err:'',ok:'',busy:false,show:false};
+try{if(sessionStorage.getItem('elb_out')==='auto')G.ok='تم تسجيل الخروج تلقائياً لعدم الاستخدام لمدة 30 دقيقة.';sessionStorage.removeItem('elb_out')}catch(e){}
 const pwField=(id,k,label,ac)=>`<label class="field"><span>${label}</span><span class="pw-wrap"><input class="inp" id="${id}" data-gf="${k}" type="${G.show?'text':'password'}" autocomplete="${ac}" value="${esc(G[k])}" dir="ltr"><button type="button" class="pw-eye" data-act="g-eye" aria-label="${G.show?'إخفاء كلمة المرور':'إظهار كلمة المرور'}">${G.show?ic.eyeoff:ic.eye}</button></span></label>`;
 const kzGreet=()=>{const hr=new Date().getHours();return (hr>=6&&hr<18)?'صباح الخير':'مساء الخير'};
 const dust=(()=>{let cv=null,x,W=0,H=0,P=[],raf=null,burstAt=0,night=false,mx=-1e4,my=-1e4,dpr=1;
@@ -3693,6 +3696,18 @@ function renderPushBanner(){let el=document.getElementById('pushBan');const show
 const PUSH_OK=()=>'serviceWorker' in navigator&&'Notification' in window&&'PushManager' in window&&CONFIGURED;
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+/* 10 ديسمبر: الخروج يوقف إشعارات هذا الجهاز ويمسح بياناته (المشكلتان 5 و29) */
+async function pushForget(){let tok='';try{tok=localStorage.getItem('elb_push_tok')||''}catch(e){}
+  const tm=ms=>new Promise(r=>setTimeout(r,ms));
+  if(tok&&S.me&&FS){try{await Promise.race([updateDoc(fdoc0(FS,'push',S.me),new FieldPath('tokens',tok),deleteField()),tm(4000)])}catch(e){}}
+  if(tok){try{await Promise.race([(async()=>{const m=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');if(await m.isSupported())await m.deleteToken(m.getMessaging(FA))})(),tm(4000)])}catch(e){}}
+  try{localStorage.removeItem('elb_push_tok')}catch(e){}}
+async function logoutAll(auto){closeLayer();
+  try{if(S.me&&S.db)await S.db.doc('presence/'+S.me).set({at:Date.now()-ONLINE_MS-1000})}catch(x){}
+  await pushForget();
+  try{localStorage.setItem('elb_wipe','1');localStorage.removeItem('elb_nm');localStorage.removeItem('elb_auth');if(auto)sessionStorage.setItem('elb_out','auto')}catch(x){}
+  try{await signOut(AUTH)}catch(x){}
+  location.reload()}
 async function pushRegister(ask){
   if(!PUSH_OK()||!S.me)return 'unsupported';
   try{
@@ -4007,7 +4022,7 @@ document.addEventListener('click',async e=>{
     case 'g-eye': G.show=!G.show;renderGate();break;
     case 'g-forgot': G.err='';G.ok='';S.gate='forgot';renderGate();break;
     case 'g-login': G.err='';G.ok='';S.gate='login';renderGate();break;
-    case 'logout': closeLayer();try{if(S.me&&S.db)await S.db.doc('presence/'+S.me).set({at:Date.now()-ONLINE_MS-1000})}catch(x){}await signOut(AUTH);break;
+    case 'logout': await logoutAll(false);break;
     case 'pres': renderPres();break;
     case 'acct': A.err='';A.ok='';E=null;W=null;S.drawer=null;renderAcct();break;
     case 'notif-perm': try{await Notification.requestPermission()}catch(x){}renderAcct();break;
@@ -4129,7 +4144,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
 /* ---------- data ---------- */
 let idleAt=Date.now();
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{idleAt=Date.now()},{passive:true}));
-setInterval(()=>{if(AUTH&&AUTH.currentUser&&Date.now()-idleAt>30*60*1000){signOut(AUTH);G.err='';G.ok='تم تسجيل الخروج تلقائياً لعدم الاستخدام لمدة 30 دقيقة.'}},30000);
+setInterval(()=>{if(AUTH&&AUTH.currentUser&&Date.now()-idleAt>30*60*1000&&!S._outing){S._outing=true;logoutAll(true)}},30000);
 function refresh(){recompute();renderBadge();
   if(S.gate!=='in')return;
   const ae=document.activeElement;const typing=ae&&ae.closest&&ae.closest('#main .filters');
