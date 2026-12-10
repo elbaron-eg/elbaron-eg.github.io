@@ -2078,6 +2078,9 @@ function dmCan(id){const u=S.users[id]||{};return u.role==='admin'||u.demo===tru
 function otherMembers(){return teamIds().filter(id=>id!==S.me&&(!DM.on||dmCan(id)))}
 const DM_NOSEND='لم يُرسَل إشعار: لا يوجد عضو لديه صلاحية البيانات التجريبية';
 function unitGone(a){return !!(a&&a.unitId&&!a.msg&&S.loaded&&S.loaded.units&&!S.units[a.unitId])}
+/* 10 ديسمبر: «آخر التحديثات» تعرض ما يؤثر على البيانات فقط (بدون إضافة أو حذف أعضاء الفريق) */
+function memberAct(a){return !!a&&a.type==='team'&&/للفريق بصلاحية|من الفريق$/.test(a.text||'')}
+function dataAct(a){return seeAct(a)&&!memberAct(a)}
 function seeAct(a){const me=S.users[S.me];if(!a)return false;if((a.ts||0)<=((S.ustate&&S.ustate.clr)||0))return false;if(S.ustate&&S.ustate.hid&&S.ustate.hid[a.id])return false;if(unitGone(a))return false;return !(me&&me.since&&a.by!==S.me&&(a.ts||0)<me.since)}
 function forMe(a){if(!a||a.by===S.me||!seeAct(a))return false;if(a.to==null||a.to==='all')return true;return Array.isArray(a.to)&&!!S.me&&a.to.includes(S.me)}
 /* ---------- alerts & badge ---------- */
@@ -2135,7 +2138,7 @@ const authMsg=e=>AUTH_ERR[e&&e.code]||'حدث خطأ، يُرجى المحاول
 function pwIssue(p){if(p.length<8)return 'يجب ألا تقل كلمة المرور عن 8 أحرف';if(!/[0-9]/.test(p)||!/[A-Za-z؀-ۿ]/.test(p))return 'يجب أن تحتوي كلمة المرور على حروف وأرقام';return ''}
 function genPw(){const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ',n='23456789',all=a+n+'@#$%';const r=c=>c[crypto.getRandomValues(new Uint32Array(1))[0]%c.length];let p=r(a)+r(n);for(let i=0;i<8;i++)p+=r(all);return p.split('').sort(()=>Math.random()-.5).join('')}
 const G={email:'',pw:'',pw2:'',name:'',remember:true,err:'',ok:'',busy:false,show:false};
-try{if(sessionStorage.getItem('elb_out')==='auto')G.ok='تم تسجيل الخروج تلقائياً لعدم الاستخدام لمدة 30 دقيقة.';sessionStorage.removeItem('elb_out')}catch(e){}
+try{if(sessionStorage.getItem('elb_out')==='auto')G.ok='تم تسجيل الخروج تلقائياً بعد ساعة من عدم الاستخدام، حمايةً لبيانات العملاء ومنعاً لأي تعديل من جهاز تُرك مفتوحاً.';sessionStorage.removeItem('elb_out')}catch(e){}
 const pwField=(id,k,label,ac)=>`<label class="field"><span>${label}</span><span class="pw-wrap"><input class="inp" id="${id}" data-gf="${k}" type="${G.show?'text':'password'}" autocomplete="${ac}" value="${esc(G[k])}" dir="ltr"><button type="button" class="pw-eye" data-act="g-eye" aria-label="${G.show?'إخفاء كلمة المرور':'إظهار كلمة المرور'}">${G.show?ic.eyeoff:ic.eye}</button></span></label>`;
 const kzGreet=()=>{const hr=new Date().getHours();return (hr>=6&&hr<18)?'صباح الخير':'مساء الخير'};
 const dust=(()=>{let cv=null,x,W=0,H=0,P=[],raf=null,burstAt=0,night=false,mx=-1e4,my=-1e4,dpr=1;
@@ -2594,7 +2597,7 @@ function homeHTML(){
   const mx=lateL.length?S.C[lateL[0].id].overdueAmt:1;
   const lb=`<section class="panel"><div class="panel-h"><h2><span class="dotk" style="background:var(--late)"></span>أكبر المتأخرات<span class="count">${lateL.length}</span></h2>${lateL.length?`<span class="ptot">الإجمالي <b style="color:var(--late)">${fmt(od)}</b></span>`:''}</div><p class="panel-note"><b>المتأخر</b> هو كل قسط كان موعده في شهر سابق ولم يُدفع بالكامل حتى الآن. الترتيب حسب المبلغ المتأخر على كل عميل، و«منذ … يوم» هو عمر أقدم قسط متأخر عليه.</p><div class="list">${lateL.length?lateL.slice(0,5).map((u,i)=>{const c=S.C[u.id];return `<button class="li h-lb" data-unit="${u.id}"><span class="h-rk">${i+1}</span><span class="main"><span class="t1">${esc(u.owner||'بدون مالك')}</span><span class="t2">${esc(unitName(u))} • منذ ${days(c.oldest,TODAY)} يوم</span><span class="h-lbar"><i style="width:${Math.max(4,c.overdueAmt/mx*100).toFixed(0)}%"></i></span></span><span class="amt" style="color:var(--late)">${fmt(c.overdueAmt)}<small>${cntN(c.overdueCount)}</small></span></button>`}).join(''):'<div class="empty">لا يوجد متأخرون ضمن هذا الاختيار</div>'}</div>${lateL.length>5?`<div class="more"><button class="btn sm ghost" data-goto-status="متأخر">عرض كل المتأخرين (${lateL.length})</button></div>`:''}</section>`;
   const near=`<section class="panel"><div class="panel-h"><h2><span class="dotk" style="background:var(--near)"></span>قارب على السداد<span class="count">${nearL.length}</span></h2></div><p class="panel-note">عملاء سدّدوا 80% أو أكثر من ثمن الوحدة — للاستعداد للتسليم أو التعاقد النهائي.</p><div class="list">${nearL.length?nearL.slice(0,5).map(u=>{const c=S.C[u.id];return li(u,c.remaining,'دفع '+Math.round(c.pct*100)+'% • المتبقي','near')}).join(''):'<div class="empty">لا توجد وحدات قاربت على السداد</div>'}</div></section>`;
-  const feed=`<section class="panel"><div class="panel-h"><h2>آخر التحديثات</h2><span class="hint">ما تم على النظام</span></div><div class="list feed">${feedHTML(S.activity.filter(seeAct).slice(0,6),false)}</div></section>`;
+  const feed=`<section class="panel"><div class="panel-h"><h2>آخر التحديثات</h2><span class="hint">ما تم على النظام</span></div><div class="list feed">${feedHTML(S.activity.filter(dataAct).slice(0,6),false)}</div></section>`;
   let LAY='P';try{LAY=(new URLSearchParams(location.search).get('lay')||'P').toUpperCase()}catch(e){}
   if(LAY)return layHTML(LAY,{D,lateL,nearL,sold,plots,feed});
   return `${rib}<div class="h-plots">${plots}</div>
@@ -2625,7 +2628,7 @@ function limHomeHTML(){const us=filtered().filter(inCalc);const P=CAN('pays');le
   const byPlot={};for(const u of us){const k=u.plot||'بدون قطعة';byPlot[k]=(byPlot[k]||0)+1}
   return `<div class="kpis"><div class="kpi"><span class="kl">الوحدات</span><span class="kv">${us.length}</span><span class="ks">${Object.keys(byPlot).length} قطعة</span></div>
    ${P?`<div class="kpi ok"><span class="kl">المحصَّل</span><span class="kv">${fmt(paid)}</span><span class="ks">${price?Math.round(paid/price*100)+'% من الإجمالي':''}</span></div><div class="kpi ok"><span class="kl">المحصَّل ${MONTHS[NOW.getMonth()]}</span><span class="kv">${fmt(monthIn)}</span><span class="ks">${monthN} دفعة</span></div>`:''}</div>
-  <div class="cols2"><section class="panel"><div class="panel-h"><h2>آخر التحديثات</h2></div><div class="list feed">${feedHTML(S.activity.filter(seeAct).slice(0,8),false)}</div></section>
+  <div class="cols2"><section class="panel"><div class="panel-h"><h2>آخر التحديثات</h2></div><div class="list feed">${feedHTML(S.activity.filter(dataAct).slice(0,8),false)}</div></section>
    <section class="panel"><div class="panel-h"><h2>الوحدات حسب القطعة</h2></div><div class="list">${Object.entries(byPlot).map(([k,n])=>`<button class="li" data-plot="${esc(k)}"><span class="main"><span class="t1">${esc(k)}</span></span><span class="amt">${n}<small>وحدة</small></span></button>`).join('')||'<div class="empty">لا توجد وحدات متاحة لحسابك</div>'}</div></section></div>`}
 function ucAct(u,c){const can=S.canWrite&&!RO();if(!can)return `<div class="uc-f"><span role="button" tabindex="0" data-uact="open" data-id="${u.id}">التفاصيل</span></div>`;
   if(!c.sold)return `<div class="uc-f"><span class="g" role="button" tabindex="0" data-uact="sell" data-id="${u.id}">تسجيل بيع</span><span role="button" tabindex="0" data-uact="open" data-id="${u.id}">التفاصيل</span></div>`;
@@ -3198,7 +3201,7 @@ async function addUnitDocs(kind,uid,list){if(roBlock())return;const u=S.units[ui
     logAct('unit-doc',`أضاف ${KIND[kind]} (${list.length===1?'صورة':list.length+' صور'}) — ${unitName(u)}`,uid,[]);
   }catch(e){writeFail(e)}}
 async function delUnitDoc(uid,fid){if(roBlock())return;const u=S.units[uid];if(!u)return;
-  try{await S.db.doc('units/'+uid).update({docs:(u.docs||[]).filter(d=>d.id!==fid)});try{await S.db.doc('files/'+fid).delete()}catch(x){}toast('تم حذف الصورة');closeLightbox()}catch(e){writeFail(e)}}
+  const dk=((u.docs||[]).find(d=>d.id===fid)||{}).kind;try{await S.db.doc('units/'+uid).update({docs:(u.docs||[]).filter(d=>d.id!==fid)});try{await S.db.doc('files/'+fid).delete()}catch(x){}toast('تم حذف الصورة');closeLightbox();logAct('unit-doc',`حذف صورة${KIND[dk]?' من '+KIND[dk]:''} — ${unitName(u)}`,uid,[])}catch(e){writeFail(e)}}
 function openLightbox(src,del,fid){closeLightbox();
   document.body.insertAdjacentHTML('beforeend',`<div id="lb" class="lb" role="dialog" aria-modal="true" aria-label="عرض الصورة"><div class="lb-bar"><button class="icon-btn" data-lb="close" aria-label="إغلاق">${ic.x}</button><span class="sp"></span><a class="btn sm" href="${src}" download="elbaron-${Date.now()}.jpg">${icDl} حفظ على الجهاز</a>${del&&fid&&S.canWrite?`<button class="btn sm danger" data-lb="del" data-fdel="${esc(del)}" data-fid="${esc(fid)}">${ic.trash} حذف</button>`:''}</div><div class="lb-img"><img src="${src}" alt=""></div></div>`)}
 function closeLightbox(){const l=document.getElementById('lb');if(l)l.remove()}
@@ -3319,7 +3322,7 @@ async function savePay(){if(roBlock())return;
     const fids=[];for(const f of (W.files||[])){if(f.id&&!f.data){fids.push(f.id);continue}const fid=newFid();if(btn)btn.textContent='جارٍ رفع الصور…';await S.db.doc('files/'+fid).set({plot:doc.plot,unitId:W.unitId,payId:pid,kind:'receipt',need:'pays',data:f.data,w:f.w,h:f.h,by:S.me,at:Date.now()});S.fcache[fid]=f.data;fids.push(fid)}
     doc.files=fids;const imgNote=fids.length?' مع '+(fids.length===1?'صورة الإيصال':fids.length+' صور'):'';
     if(W.mode==='edit'){const old=S.payments.find(x=>x.id===W.id)||{};doc.createdAt=old.createdAt||Date.now();if(old.recBy||(old.by&&old.by!==S.me))doc.recBy=old.recBy||old.by;doc.snap=paySnap(W.unitId,W.id,doc);
-      await payCommit(W.id,doc,'edit',old,['pay-edit',`عدّل دفعة ${u.owner||''} إلى ${fmt(amt)} جنيه${imgNote} — ${unitName(u)}`,u.id,to])}
+      await payCommit(W.id,doc,'edit',old,['pay-edit',(()=>{const c=payChg(old,doc);return c.length?`عدّل دفعة ${u.owner||''} — ${unitName(u)}: ${chgTxt(c)}`:`عدّل دفعة ${u.owner||''} إلى ${fmt(amt)} جنيه${imgNote} — ${unitName(u)}`})(),u.id,to])}
     else{doc.createdAt=Date.now();doc.snap=paySnap(W.unitId,pid,doc);
       await payCommit(pid,doc,'add',null,['pay',`سجّل دفعة ${fmt(amt)} جنيه ${W.method?'('+W.method+') ':''}من ${u.owner||''}${imgNote} — ${unitName(u)}`,u.id,to])}
     for(const fid of (W.rmFiles||[]))try{await S.db.doc('files/'+fid).delete()}catch(x){}
@@ -3583,6 +3586,24 @@ function genAskText(){
   return `على هذه الوحدة ${arCnt(ps.length,'دفعة','دفعتان','دفعات')} مسجلة بإجمالي ${fmt(t)} جنيه. إنشاء الجدول يستبدل الأقساط الحالية، وسيُعاد توزيع الدفعات على الجدول الجديد.`}
 function genActHTML(){return E.genAsk?`<div class="gen-ask" role="alert"><p>${esc(E.genAsk)}</p><div><button class="btn sm danger" data-act="gen-yes">استبدال الجدول</button><button class="btn sm ghost" data-act="gen-no">إلغاء</button></div></div>`:`<button class="btn navy" data-act="gen" style="width:100%">إنشاء الجدول</button>`}
 function genActUpd(){const el=document.getElementById('g_act');if(el&&E)el.innerHTML=genActHTML()}
+/* 10 ديسمبر: «آخر التحديثات» تكتب ما تغيّر بالتفصيل في تعديل الوحدة أو الدفعة */
+function unitChg(O,u,docs){if(!O)return [];const c=[],VAL={plot:1,building:1,type:1,activity:1,number:1,floor:1,area:1,owner:1,contract:1,price:1};
+  for(const k in ED_F){const a=edV(k,O.f[k]),b=edV(k,u[k]);if(a===b)continue;if(VAL[k]){const sh=v=>v===''?'بدون':k==='price'?fmt(num(v))+' جنيه':k==='contract'?dDate(v):k==='area'?v+' م²':v;c.push(`${ED_F[k]} من ${sh(a)} إلى ${sh(b)}`)}else c.push(ED_F[k])}
+  const N=edInsts(u.insts),Oi=O.insts.filter(x=>!isDown(x)),Ni=N.filter(x=>!isDown(x)),sm=L=>L.reduce((t,x)=>t+num(x.amount),0);
+  if(JSON.stringify(O.insts.filter(isDown))!==JSON.stringify(N.filter(isDown)))c.push(sm(O.insts.filter(isDown))!==sm(N.filter(isDown))?'مبلغ المقدم':'بيانات المقدم');
+  if(Oi.length!==Ni.length)c.push(`عدد الأقساط من ${Oi.length} إلى ${Ni.length}`);
+  else{if(Oi.some((x,i)=>x.amount!==Ni[i].amount))c.push('مبالغ الأقساط');if(Oi.some((x,i)=>(x.due||'')!==(Ni[i].due||'')))c.push('مواعيد الأقساط');if(Oi.some((x,i)=>x.label!==Ni[i].label||x.note!==Ni[i].note))c.push('بيانات الأقساط')}
+  const od=O.docs||[],nd=(docs||[]).map(d=>d.id),add=nd.filter(x=>!od.includes(x)).length,rm=od.filter(x=>!nd.includes(x)).length;
+  if(add)c.push(add===1?'أضاف صورة':add===2?'أضاف صورتين':`أضاف ${add} صور`);if(rm)c.push(rm===1?'حذف صورة':rm===2?'حذف صورتين':`حذف ${rm} صور`);return c}
+function payChg(o,n){const c=[],ids=L=>(L||[]).map(x=>typeof x==='string'?x:x&&x.id).filter(Boolean).join();
+  if(num(o.amount)!==num(n.amount))c.push(`المبلغ من ${fmt(num(o.amount))} إلى ${fmt(num(n.amount))} جنيه`);
+  if((o.date||'')!==(n.date||''))c.push(`التاريخ من ${o.date?dDate(o.date):'بدون'} إلى ${n.date?dDate(n.date):'بدون'}`);
+  if((o.method||'')!==(n.method||''))c.push(`طريقة الدفع من ${o.method||'بدون'} إلى ${n.method||'بدون'}`);
+  if((o.inst||null)!==(n.inst||null))c.push('القسط المسدَّد');
+  if(String(o.receipt||'').trim()!==String(n.receipt||'').trim())c.push('رقم الإيصال');
+  if(String(o.notes||'').trim()!==String(n.notes||'').trim())c.push('الملاحظات');
+  if(ids(o.files)!==ids(n.files))c.push('صور الإيصال');return c}
+function chgTxt(c){const t=c.join('، ');return t.length>380?t.slice(0,378)+'…':t}
 async function saveUnit(){if(roBlock())return;
   const f=E.f;const err=(m,ks)=>{E.err=m;$('#e_err').textContent=m;let first=null;for(const k of (ks||[])){const el=$('#e_'+k);if(el){el.classList.add('need');first=first||el}}if(first){first.scrollIntoView({block:'center',behavior:'smooth'});first.focus({preventScroll:true})}};
   const miss=['plot','type','number'].filter(k=>!String(f[k]).trim());
@@ -3613,7 +3634,7 @@ async function saveUnit(){if(roBlock())return;
     if(old&&old.plot!==u.plot){const fids=new Set(docs.map(d=>d.id));
       for(const p of [...S.payments,...(S.payVoid||[])].filter(p=>p.unitId===id)){b.update(fdoc(FS,'payments',p.id),{plot:u.plot});for(const x of (p.files||[])){const fid=typeof x==='string'?x:(x&&x.id);if(fid)fids.add(fid)}}
       for(const fid of fids)if(!(E.docs||[]).some(d=>d.data&&d.id===fid))b.update(fdoc(FS,'files',fid),{plot:u.plot})}
-    const [aid,act]=actRec(E.mode==='new'?'unit-new':'unit-edit',E.mode==='new'?`أضاف وحدة جديدة ${name}${u.owner?' باسم '+u.owner:''}`:(old&&old.plot!==u.plot?`نقل ${name} من ${old.plot} مع دفعاتها`:`عدّل بيانات ${name}`),id,to);b.set(fdoc(FS,'activity',aid),act);
+    const [aid,act]=actRec(E.mode==='new'?'unit-new':'unit-edit',E.mode==='new'?`أضاف وحدة جديدة ${name}${u.owner?' باسم '+u.owner:''}`:(old&&old.plot!==u.plot?`نقل ${name} من ${old.plot} مع دفعاتها`:(()=>{const c=unitChg(E.orig,u,docs);return c.length?`عدّل ${name}: ${chgTxt(c)}`:`عدّل بيانات ${name}`})()),id,to);b.set(fdoc(FS,'activity',aid),act);
     await b.commit();sendPush(aid);actPrune();
     rememberNotify(E.notify);
     toast((E.mode==='new'?'تمت إضافة الوحدة':'تم حفظ التعديلات')+(DM.on&&E.notify.mode!=='none'&&!otherMembers().length?'. '+DM_NOSEND:''));
@@ -3800,6 +3821,7 @@ function renderAcct(){
      <span class="hint">في الوضع التلقائي يكون المظهر نهارياً من 6 صباحاً حتى 6 مساءً، وليلياً فيما عدا ذلك. يُحفظ اختيارك على هذا الجهاز.</span></div>
     <div class="fcard"><div class="sec-t">إشعارات الموبايل</div>
      ${pushCardHTML()}</div>
+    ${u.role==='admin'?`<div class="fcard"><div class="sec-t">حماية الدخول</div><label class="acc-row"><input type="checkbox" data-myout="1" ${u.autoOut!==false?'checked':''}><span><b>الخروج التلقائي بعد ساعة من عدم الاستخدام</b><small>حمايةً للبيانات إذا تُرك الجهاز مفتوحاً • بدونها يبقى حسابك مفتوحاً حتى تسجّل خروجك بنفسك</small></span></label></div>`:''}
     <form class="fcard" id="pwForm" novalidate><div class="sec-t">تغيير كلمة المرور</div>
      <label class="field"><span>كلمة المرور الحالي</span><input class="inp" type="password" data-af="cur" autocomplete="current-password" dir="ltr"></label>
      <div class="grid2"><label class="field"><span>كلمة المرور الجديد</span><input class="inp" type="password" data-af="np" autocomplete="new-password" dir="ltr"></label><label class="field"><span>تأكيد كلمة المرور</span><input class="inp" type="password" data-af="np2" autocomplete="new-password" dir="ltr"></label></div>
@@ -3900,18 +3922,19 @@ async function saveRename(){if(!RN)return;if(RN.uid!==S.me&&roBlock())return;con
 /* ---------- member access editor ---------- */
 let X=null;
 function openAccess(uid){const u=S.users[uid];if(!u)return;const a=u.access||null;
-  X={uid,full:!a,all:a?!!a.allPlots:true,plots:new Set(a&&Array.isArray(a.plots)?a.plots:[]),pays:a?!!a.pays:true,insts:a?!!a.insts:true,owner:a?!!a.owner:true,alerts:u.alerts===true,seePresence:u.seePresence===true,oldN:!u.since,canRename:u.canRename===true,canEx:u.canEx===true,canRO:u.canRO===true,canMsg:u.canMsg===true,demo:u.demo===true,inst:u.inst!==false,whOn:!!((u.wh||{}).on),err:''};renderAccess()}
+  X={uid,full:!a,all:a?!!a.allPlots:true,plots:new Set(a&&Array.isArray(a.plots)?a.plots:[]),pays:a?!!a.pays:true,insts:a?!!a.insts:true,owner:a?!!a.owner:true,alerts:u.alerts===true,seePresence:u.seePresence===true,oldN:!u.since,canRename:u.canRename===true,canEx:u.canEx===true,canRO:u.canRO===true,canMsg:u.canMsg===true,demo:u.demo===true,inst:u.inst!==false,whOn:!!((u.wh||{}).on),autoOut:u.autoOut!==false,err:''};renderAccess()}
 /* 9 ديسمبر: اختيار أي صلاحية لا يرجع النافذة لأعلى، ويبقى التركيز على نفس الاختيار */
 function renderAccess(){const b=$('#layer .m-b'),top=b?b.scrollTop:0,a=document.activeElement,fk=a&&a.closest&&a.closest('#layer')?(a.dataset.xk?'[data-xk="'+a.dataset.xk+'"]':a.dataset.xplot?'[data-xplot="'+CSS.escape(a.dataset.xplot)+'"]':''):'';
   renderAccess0();const n=$('#layer .m-b');if(n&&b)n.scrollTop=top;if(fk){const f=$('#layer '+fk);if(f)try{f.focus({preventScroll:true})}catch(e){}}}
 function renderAccess0(){const u=S.users[X.uid]||{};const v2=S.schema>=2;
-  const chk=(k,l,d)=>`<label class="acc-row"><input type="checkbox" data-xk="${k}" ${X[k]?'checked':''} ${X.full&&k!=='full'&&k!=='alerts'&&k!=='seePresence'&&k!=='oldN'&&k!=='canRename'&&k!=='canEx'&&k!=='canRO'&&k!=='canMsg'&&k!=='demo'?'disabled':''}><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></label>`;
+  const chk=(k,l,d)=>`<label class="acc-row"><input type="checkbox" data-xk="${k}" ${X[k]?'checked':''} ${X.full&&k!=='full'&&k!=='alerts'&&k!=='seePresence'&&k!=='oldN'&&k!=='canRename'&&k!=='canEx'&&k!=='canRO'&&k!=='canMsg'&&k!=='demo'&&k!=='autoOut'?'disabled':''}><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></label>`;
   $('#layer').innerHTML=`<div class="modal-scrim" data-close="1"><div class="modal" role="dialog" aria-modal="true" aria-label="الصلاحيات">
    <div class="m-h"><h2>صلاحيات ${esc(u.name||'')}</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${ic.x}</button></div>
    <div class="m-b" style="background:var(--bg)">
     <div class="fcard"><div class="sec-t">الأنظمة المتاحة له</div><label class="acc-row"><input type="checkbox" data-xk="inst" ${X.inst?'checked':''}><span><b>الوحدات والأقساط</b><small>${X.inst?'يدخلها ويرى ما تسمح به الصلاحيات أدناه':'مقفولة: تظهر له مقفولة ولا يرى أي بيانات'}</small></span></label><label class="acc-row"><input type="checkbox" data-xk="whOn" ${X.whOn?'checked':''}><span><b>المخازن</b><small>${X.whOn?'باقي صلاحيات المخازن (يسجّل، يعتمد، الأسعار…) من صفحة صلاحيات المخازن':'مقفولة: تظهر له مقفولة'}</small></span></label>${X.whOn?'<a class="btn" style="margin-top:6px" href="wh.html#prm">صلاحيات المخازن</a>':''}</div>
     <div class="fcard"><div class="sec-t">الإشعارات</div>${chk('alerts','تنبيهات المتأخر والمستحق والقارب على السداد','بدونها يرى العضو التحديثات التي ترسلها له فقط')}${chk('oldN','يرى الإشعارات القديمة','المرسلة قبل انضمامه • بدونها يرى الجديدة فقط')}</div>
     <div class="fcard"><div class="sec-t">الفريق</div>${chk('seePresence','يرى المتصلين الآن من الفريق','ويرى آخر ظهور لكل عضو')}${chk('canRename','يمكنه تغيير اسمه بنفسه','من «حسابي» • بدونها يغيّره صاحب الحساب فقط')}</div>
+    <div class="fcard"><div class="sec-t">حماية الدخول</div>${chk('autoOut','الخروج التلقائي بعد ساعة من عدم الاستخدام','حمايةً للبيانات إذا تُرك الجهاز مفتوحاً • بدونها يبقى الدخول مفتوحاً حتى يسجّل خروجه بنفسه')}</div>
     <div class="fcard"><div class="sec-t">أدوات إضافية</div>${chk('demo','يمكنه الدخول إلى «البيانات التجريبية»','نسخة منفصلة للتجربة في الأقساط والمخازن • ما يُسجَّل فيها لا يؤثر على البيانات الحقيقية')}${chk('canEx','يمكنه استبعاد وحدات من الإجماليات','يُطبَّق الاستبعاد لديه فقط، ولا يتأثر باقي الفريق')}${(S.users[X.uid]||{}).role==='editor'?chk('canMsg','يمكنه إرسال «تنبيه للفريق»','من زر «إضافة» إلى الكل أو لأشخاص • بدونها يرسل صاحب الحساب فقط'):''}</div>
     ${!X.inst?'':v2?`<div class="fcard"><div class="sec-t">ما يراه من البيانات</div>
      ${chk('full','صلاحية كاملة','يرى كل القطع وكل البيانات')}
@@ -3924,7 +3947,7 @@ function renderAccess0(){const u=S.users[X.uid]||{};const v2=S.schema>=2;
    <div class="m-f"><button class="btn" data-act="close">إلغاء</button><span class="sp"></span><button class="btn gold" data-act="acc-save">حفظ</button></div></div></div>`}
 async function saveAccess(){if(roBlock())return;if(!X)return;
   if(X.inst&&S.schema>=2&&!X.full&&!X.all&&!X.plots.size){X.err='اختر قطعة واحدة على الأقل أو «كل القطع»';renderAccess();return}
-  const u0=S.users[X.uid]||{};const upd={alerts:!!X.alerts,seePresence:!!X.seePresence,canRename:!!X.canRename,canEx:!!X.canEx,canRO:!!X.canRO,canMsg:!!X.canMsg,demo:!!X.demo,since:X.oldN?0:(u0.since||u0.createdAt||Date.now())};
+  const u0=S.users[X.uid]||{};const upd={alerts:!!X.alerts,seePresence:!!X.seePresence,canRename:!!X.canRename,canEx:!!X.canEx,canRO:!!X.canRO,canMsg:!!X.canMsg,demo:!!X.demo,autoOut:!!X.autoOut,since:X.oldN?0:(u0.since||u0.createdAt||Date.now())};
   if(S.schema>=2)upd.access=!X.inst?{allPlots:false,plots:[],pays:false,insts:false,owner:false}:X.full?null:{allPlots:!!X.all,plots:X.all?[]:[...X.plots].slice(0,30),pays:!!X.pays,insts:!!X.insts,owner:!!X.owner};
   upd.inst=!!X.inst;{const w0={...(u0.wh||{})};w0.on=!!X.whOn;if(X.whOn&&!(u0.wh||{}).on&&u0.role==='editor')w0.rec=true;upd.wh=w0}
   try{await S.db.doc('users/'+X.uid).update(upd);toast('تم حفظ الصلاحيات');X=null;closeLayer();if(S.view==='team')renderView()}catch(e){writeFail(e)}}
@@ -4169,6 +4192,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='ex_q'&&EXM){EX
 });
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.fadd!==undefined){onFilePick(t);return}if(t.id==='g_rem'){G.remember=t.checked;return}
   if(t.dataset.xk&&X){X[t.dataset.xk]=t.checked;X.err='';renderAccess();return}
+  if(t.dataset.myout){if(roBlock()){t.checked=!t.checked;return}try{await S.db.doc('users/'+S.me).update({autoOut:t.checked});toast(t.checked?'تم تفعيل الخروج التلقائي':'تم إيقاف الخروج التلقائي')}catch(x){t.checked=!t.checked;writeFail(x)}return}
   if(t.dataset.ugender){try{await S.db.doc('users/'+t.dataset.ugender).update({gender:t.value});toast('تم الحفظ')}catch(x){writeFail(x)}return}
   if(t.dataset.urole){try{await S.db.doc('users/'+t.dataset.urole).update({role:t.value});toast('تم تغيير الصلاحية')}catch(x){writeFail(x)}return}
   if(t.id==='w_amount'&&W&&num(t.value))t.value=fmt(num(t.value))});
@@ -4183,7 +4207,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
 /* ---------- data ---------- */
 let idleAt=Date.now();
 ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{idleAt=Date.now()},{passive:true}));
-setInterval(()=>{if(AUTH&&AUTH.currentUser&&Date.now()-idleAt>30*60*1000&&!S._outing){S._outing=true;logoutAll(true)}},30000);
+setInterval(()=>{if(AUTH&&AUTH.currentUser&&Date.now()-idleAt>60*60*1000&&(S.users[S.me]||{}).autoOut!==false&&!S._outing){S._outing=true;logoutAll(true)}},30000);
 function refresh(){recompute();renderBadge();
   if(S.gate!=='in')return;
   const ae=document.activeElement;const typing=ae&&ae.closest&&ae.closest('#main .filters');

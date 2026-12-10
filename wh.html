@@ -3945,11 +3945,11 @@ document.addEventListener('click',e=>{const t=e.target;if(t.closest('#av')){W.ac
   const b=t.closest('#acctp [data-ac]');if(!b)return;e.stopImmediatePropagation();const v=b.dataset.ac;W.acct=false;acctMenu();
   if(v==='sys')openLaunch(0);else if(v==='theme'){const th=$('#thBtn')||document.querySelector('[data-go="theme"]');if(th)th.click()}else if(v==='out'){whLogout()}},true);
 /* 10 ديسمبر: الخروج يوقف إشعارات هذا الجهاز، ويُعلِّم صفحة الأقساط بمسح بياناتها المحفوظة (المشكلتان 5 و29) */
-async function whLogout(){const tm=ms=>new Promise(r=>setTimeout(r,ms));let tok='';try{tok=localStorage.getItem('elb_push_tok')||''}catch(e){}
+async function whLogout(auto){const tm=ms=>new Promise(r=>setTimeout(r,ms));let tok='';try{tok=localStorage.getItem('elb_push_tok')||''}catch(e){}
   const uid=AUTH.currentUser&&AUTH.currentUser.uid;
   if(tok&&uid){try{await Promise.race([updateDoc(fdoc0(FS,'push',uid),new FieldPath('tokens',tok),deleteField()),tm(4000)])}catch(e){}
     try{await Promise.race([(async()=>{const m=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');if(await m.isSupported())await m.deleteToken(m.getMessaging(FA))})(),tm(4000)])}catch(e){}}
-  try{localStorage.removeItem('elb_push_tok');localStorage.setItem('elb_wipe','1');localStorage.removeItem('elb_nm');localStorage.removeItem('elb_auth');['elb_sys','elb_pick','elb_intro'].forEach(k=>sessionStorage.removeItem(k))}catch(x){}
+  try{localStorage.removeItem('elb_push_tok');localStorage.setItem('elb_wipe','1');localStorage.removeItem('elb_nm');localStorage.removeItem('elb_auth');['elb_sys','elb_pick','elb_intro'].forEach(k=>sessionStorage.removeItem(k));if(auto===true)sessionStorage.setItem('elb_out','auto')}catch(x){}
   try{await fbOut(AUTH)}catch(x){}location.href='index.html'}
 /* ===== الجرد ===== */
 function newInv(){return {step:1,scope:'all',kind:'all',cats:[],pick:[],sq:'',d:today(),rows:{},note:'',ph:[],q:'',only:'',to:'all',ppl:[],busy:false,done:null,editId:null}}
@@ -4437,13 +4437,16 @@ document.addEventListener('change',e=>{if(e.target.matches&&e.target.matches('[d
 window.addEventListener('hashchange',route);
 render();
 try{sysHold()}catch(e){}
+/* 10 ديسمبر: الخروج التلقائي بعد ساعة من عدم الاستخدام (يتحكم فيه صاحب الحساب لكل عضو) */
+{let idleAt=Date.now(),outing=false;['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{idleAt=Date.now()},{passive:true}));
+ setInterval(()=>{if(AUTH&&AUTH.currentUser&&W.autoOut!==false&&Date.now()-idleAt>60*60*1000&&!outing){outing=true;whLogout(true)}},30000)}
 onAuthStateChanged(AUTH,async u=>{if(!u){location.replace('index.html');return}
-  try{const p=await getDoc(fdoc(FS,'users/'+u.uid));const d=p.exists()?p.data():{};W.user={uid:u.uid,name:d.name||'',email:u.email||d.email||''};W.demoOK=d.role==='admin'||d.demo===true;W.instOk=d.role==='admin'||d.inst!==false;W.acc=d.role==='admin'?null:(d.access==null?null:d.access);try{localStorage.setItem('elb_nm',d.name||'')}catch(e){}W.admin=d.role==='admin'&&d.active!==false;W.wh=W.admin?{on:true,rec:true,price:true,apr:true}:(d.active!==false&&d.wh)||{};W.mgr=W.admin||(d.active!==false&&!!(d.wh&&d.wh.full));if(W.mgr&&!W.admin)W.wh={...(d.wh||{}),on:true,rec:true,price:true,apr:true,adj:true,scr:true,del:true,full:true};W.ok=W.admin||!!W.wh.on;
+  try{const p=await getDoc(fdoc(FS,'users/'+u.uid));const d=p.exists()?p.data():{};W.user={uid:u.uid,name:d.name||'',email:u.email||d.email||''};W.autoOut=d.autoOut!==false;W.demoOK=d.role==='admin'||d.demo===true;W.instOk=d.role==='admin'||d.inst!==false;W.acc=d.role==='admin'?null:(d.access==null?null:d.access);try{localStorage.setItem('elb_nm',d.name||'')}catch(e){}W.admin=d.role==='admin'&&d.active!==false;W.wh=W.admin?{on:true,rec:true,price:true,apr:true}:(d.active!==false&&d.wh)||{};W.mgr=W.admin||(d.active!==false&&!!(d.wh&&d.wh.full));if(W.mgr&&!W.admin)W.wh={...(d.wh||{}),on:true,rec:true,price:true,apr:true,adj:true,scr:true,del:true,full:true};W.ok=W.admin||!!W.wh.on;
     const av=$('#av');if(av){av.textContent=((d.name||'؟').trim().split(/\s+/)[0]||'؟')[0];av.hidden=false}
     if(W.ok)await loadAll()}
   catch(e){W.admin=false;W.mgr=false;W.ok=false}
   W.ready=true;route();setTimeout(sysUnhold,150);try{DM.ready(!!W.demoOK,!!W.admin)}catch(e){}if(W.ok)sysAuto();if(W.ok){bellLive();invLive()}setTimeout(()=>{try{if('Notification' in window&&Notification.permission==='granted')pushRegister(false);renderPushBanner()}catch(e){}},1200);if(W.admin&&W.D&&!W.D.bv)migrateBld().catch(()=>{});
-  try{let first=true;onSnapshot(fdoc(FS,'users/'+u.uid),sn=>{if(first){first=false;return}const d=sn.exists()?sn.data():{};const adm=d.role==='admin'&&d.active!==false;const kp=!adm&&d.active!==false&&!!(d.wh&&d.wh.full);const wh=adm?{on:true,rec:true,price:true,apr:true}:kp?{...(d.wh||{}),on:true,rec:true,price:true,apr:true,adj:true,scr:true,del:true,full:true}:(d.active!==false&&d.wh)||{};const ok=adm||!!wh.on;W.instOk=d.role==='admin'||d.inst!==false;W.acc=d.role==='admin'?null:(d.access==null?null:d.access);
+  try{let first=true;onSnapshot(fdoc(FS,'users/'+u.uid),sn=>{if(first){first=false;return}const d=sn.exists()?sn.data():{};W.autoOut=d.autoOut!==false;const adm=d.role==='admin'&&d.active!==false;const kp=!adm&&d.active!==false&&!!(d.wh&&d.wh.full);const wh=adm?{on:true,rec:true,price:true,apr:true}:kp?{...(d.wh||{}),on:true,rec:true,price:true,apr:true,adj:true,scr:true,del:true,full:true}:(d.active!==false&&d.wh)||{};const ok=adm||!!wh.on;W.instOk=d.role==='admin'||d.inst!==false;W.acc=d.role==='admin'?null:(d.access==null?null:d.access);
     if(d.active===false||ok!==W.ok||adm!==W.admin||(adm||kp)!==!!W.mgr){location.reload();return}if(JSON.stringify(wh)!==JSON.stringify(W.wh)){W.wh=wh;if(!document.querySelector('.msh'))render();toast('تم تحديث صلاحياتك.')}},()=>{})}catch(e){}});
 
 </script></body></html>
