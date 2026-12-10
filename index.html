@@ -1798,6 +1798,13 @@ html[data-theme="dark"] .uc5.st-ok .uc-h em,html[data-theme="dark"] .uc5.st-paid
  [data-theme="dark"] .usM{background:#1F3A74}
 }
 .m-f:has(.e-err){position:relative}
+.e-chg{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#EEF3FC;border:1px solid #C9D6F0;color:#13254A;font-size:13.5px;line-height:1.7}
+.e-chg b{font-weight:700}.e-chg span{color:#4A5878}
+.e-chg.bad{background:var(--late-soft);border-color:var(--late);color:var(--late)}.e-chg.bad span{color:inherit}
+.e-chg-a{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.e-chg.in{animation:fade .25s ease both}
+[data-theme="dark"] .e-chg{background:#1B2A4C;border-color:#2C3A5A;color:#F2F5FB}[data-theme="dark"] .e-chg span{color:#BFD0F2}
+[data-theme="dark"] .e-chg.bad{background:rgba(192,57,43,.16);border-color:#C0392B;color:#FFB3AE}
 .e-err{position:absolute;inset-inline:0;bottom:100%;margin:0;padding:9px 18px;background:var(--late-soft);color:var(--late);font-size:13px;font-weight:700;border-top:1px solid var(--late)}
 .e-err:empty{display:none}
 .dp-m{margin-inline-start:6px;font:inherit;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
@@ -3471,8 +3478,31 @@ function openEditor(id){
    :{plot:S.f.plot||'',building:'',type:'محل',activity:'',number:'',floor:'',area:'',owner:'',phone:'',nid:'',contract:TODAY,price:'',notes:''},
    insts:u?(u.insts||[]).map(x=>({...x,amount:String(x.amount??'')})):[],
    gen:{down:'',downDate:u?.contract||TODAY,sync:true,n:'8',every:'3',first:''},docs:(u&&u.docs||[]).map(d=>({...d})),rmDocs:[],err:'',del:false,notify:defaultNotify()};
+  /* 10 ديسمبر: نسخة من الوحدة وقت فتح التعديل، لمعرفة ما غيّره الزميل أثناء التعديل (المشكلة 33) */
+  E.orig=u?JSON.parse(JSON.stringify({f:E.f,insts:edInsts(E.insts),docs:edDocs(E.docs)})):null;E.baseAt=u?u.updatedAt||0:0;
   renderEditor();
 }
+const ED_F={plot:'القطعة',building:'رقم العمارة',type:'نوع الوحدة',activity:'النشاط',number:'رقم الوحدة',floor:'الدور',area:'المساحة',owner:'اسم المالك',phone:'الهاتف',nid:'الرقم القومي',contract:'تاريخ التعاقد',price:'السعر',notes:'الملاحظات'};
+const edV=(k,v)=>k==='price'||k==='area'?String(num(v)||''):String(v??'').trim();
+function edInsts(L){return (L||[]).filter(x=>String(x.label||'').trim()||num(x.amount)).map(x=>({id:x.id||'',label:String(x.label||'').trim(),due:x.due||null,amount:num(x.amount),note:String(x.note||'').trim()}))}
+function edDocs(L){return (L||[]).map(d=>d.id||'').filter(Boolean)}
+function edLatest(id){const L=S.units[id];if(!L)return null;return {f:{plot:L.plot||'',building:L.building||'',type:L.type||'',activity:L.activity||'',number:L.number||'',floor:L.floor||'',area:L.area||'',owner:L.owner||'',phone:L.phone||'',nid:L.nid||'',contract:L.contract||'',price:L.price||'',notes:L.notes||''},insts:edInsts(L.insts),docs:edDocs(L.docs),at:L.updatedAt||0,by:L.by,raw:L}}
+/* ما غيّره غيري منذ فتح التعديل، وما تعارض مع تعديلي */
+function edDiff(){if(!E||E.mode!=='edit'||!E.orig)return null;const N=edLatest(E.id);if(!N||!(N.at>E.baseAt)||N.by===S.me)return null;
+  const O=E.orig,theirs=[],conf=[];
+  for(const k in ED_F){const t=edV(k,N.f[k])!==edV(k,O.f[k]),m=edV(k,E.f[k])!==edV(k,O.f[k]);if(t){theirs.push(k);if(m&&edV(k,E.f[k])!==edV(k,N.f[k]))conf.push(ED_F[k])}}
+  const ti=JSON.stringify(N.insts)!==JSON.stringify(O.insts),mi=JSON.stringify(edInsts(E.insts))!==JSON.stringify(O.insts);if(ti){theirs.push('insts');if(mi&&JSON.stringify(edInsts(E.insts))!==JSON.stringify(N.insts))conf.push('جدول الأقساط')}
+  const td=JSON.stringify(N.docs)!==JSON.stringify(O.docs),md=JSON.stringify(edDocs(E.docs))!==JSON.stringify(O.docs);if(td){theirs.push('docs');if(md)conf.push('المستندات')}
+  return {N,theirs,conf,who:whoName(N.by,true)}}
+function edBannerHTML(){const D=edDiff();if(!D||!D.theirs.length)return '';
+  if(E.conf&&D.conf.length)return `<div class="e-chg bad" id="e_chg"><b>عدّل ${esc(D.who)} ${esc(D.conf.join('، '))} أثناء فتحك للتعديل، وغيّرتَ أنت القيمة نفسها.</b><span>اختر ما يُحفظ:</span><div class="e-chg-a"><button class="btn sm" data-act="e-take">عرض تعديل ${esc(D.who)}</button><button class="btn sm danger" data-act="e-force">حفظ تعديلي بدلاً منه</button></div></div>`;
+  return `<div class="e-chg" id="e_chg"><b>عدّل ${esc(D.who)} هذه الوحدة الآن.</b><span>عند الحفظ يُحفظ ما غيّرته أنت فقط، ويبقى تعديله كما هو.</span></div>`}
+function edChk(){if(!E||E.mode!=='edit')return;const mb=$('#layer .m-b');if(!mb)return;const h=edBannerHTML();const cur=$('#e_chg');
+  if(!h){if(cur)cur.remove();return}if(cur&&cur.outerHTML===h)return;const t=document.createElement('div');t.innerHTML=h;const n=t.firstElementChild;if(cur)cur.replaceWith(n);else{n.classList.add('in');mb.prepend(n)}}
+/* يأخذ تعديل الزميل للخانات التي لم أغيّرها */
+function edMerge(D){const O=E.orig;for(const k in ED_F){if(edV(k,E.f[k])===edV(k,O.f[k]))E.f[k]=D.N.f[k]}
+  if(JSON.stringify(edInsts(E.insts))===JSON.stringify(O.insts))E.insts=(D.N.raw.insts||[]).map(x=>({...x,amount:String(x.amount??'')}));
+  if(JSON.stringify(edDocs(E.docs))===JSON.stringify(O.docs))E.docs=(D.N.raw.docs||[]).map(d=>({...d}))}
 function instTotalE(){return E.insts.reduce((s,x)=>s+num(x.amount),0)}
 function editorSumHTML(){const t=instTotalE(),p=num(E.f.price);const d=p-t;
   return `مجموع الأقساط <b class="num">${fmt(t)}</b>${p?` • السعر <b class="num">${fmt(p)}</b> • ${d===0?'<span class="pill ok">مطابق</span>':d>0?`<span class="pill due">ناقص ${fmt(d)}</span>`:`<span class="pill late">زيادة ${fmt(-d)}</span>`}`:''}`}
@@ -3486,7 +3516,7 @@ function renderEditor(){
   const scroll=$('.m-b')?.scrollTop||0;
   $('#layer').innerHTML=`<div class="modal-scrim" data-close="1"><div class="modal wide" role="dialog" aria-modal="true" aria-label="الوحدة">
    <div class="m-h"><h2>${E.mode==='edit'?'تعديل الوحدة':'إضافة وحدة جديدة'}</h2><button class="icon-btn" data-act="close" aria-label="إغلاق">${ic.x}</button></div>
-   <div class="m-b">
+   <div class="m-b">${E.mode==='edit'?edBannerHTML():''}
     <datalist id="dl_plots">${plots().map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="dl_types"><option value="محل"><option value="شقه"><option value="مكتب"><option value="جراج"></datalist>
     <div class="fcard"><div class="sec-t">بيانات الوحدة</div>
     <div class="grid3">${inp('plot','القطعة *','list="dl_plots" placeholder="مثال: قطعة 5"')}${inp('type','نوع الوحدة *','list="dl_types"')}${inp('number','رقم الوحدة *','placeholder="مثال: 12"')}${inp('building','رقم العمارة','placeholder="اختياري"')}${inp('floor','الدور','placeholder="اختياري"')}${inp('area','المساحة م²','inputmode="decimal"')}${inp('activity','النشاط','placeholder="مثال: صيدلية"')}</div></div>
@@ -3558,6 +3588,7 @@ async function saveUnit(){if(roBlock())return;
   const miss=['plot','type','number'].filter(k=>!String(f[k]).trim());
   if(miss.length)return err(miss.length===3?'أدخل القطعة ونوع الوحدة ورقمها.':'أدخل '+miss.map(k=>({plot:'القطعة',type:'نوع الوحدة',number:'رقم الوحدة'})[k]).join(' و')+'.',miss);
   if(E.notify.mode==='pick'&&!notifyTo(E.notify).length&&otherMembers().length)return err('اختر من يصله الإشعار');
+  {const D=edDiff();if(D){if(D.conf.length&&!E.force){E.conf=1;edChk();$('#layer .m-b')?.scrollTo({top:0,behavior:'smooth'});return err('راجع التنبيه أعلى النافذة قبل الحفظ.')}edMerge(D)}}
   const u={plot:String(f.plot).trim(),building:String(f.building).trim(),type:String(f.type).trim(),activity:String(f.activity).trim(),number:String(f.number).trim(),floor:String(f.floor).trim(),area:num(f.area)||'',owner:String(f.owner).trim(),phone:String(f.phone).trim(),nid:String(f.nid).trim(),contract:f.contract||null,price:num(f.price),notes:String(f.notes).trim()};
   const name=unitName(u);
   if(Object.values(S.units).some(x=>x.id!==E.id&&unitName(x)===name))return err('توجد وحدة بالاسم نفسه. أدخل رقم العمارة أو الدور للتمييز بينهما.',['building','floor']);
@@ -3570,15 +3601,20 @@ async function saveUnit(){if(roBlock())return;
     u.createdAt=E.mode==='new'?Date.now():(S.units[id]?.createdAt||null);
     const docs=[];for(const d of E.docs){if(d.id&&!d.data){docs.push({id:d.id,kind:d.kind,need:d.need,at:d.at||Date.now()});continue}const fid=newFid();if(btn)btn.textContent='جارٍ رفع الصور…';await S.db.doc('files/'+fid).set({plot:u.plot,unitId:id,payId:null,kind:d.kind,need:d.need,data:d.data,w:d.w,h:d.h,by:S.me,at:Date.now()});S.fcache[fid]=d.data;docs.push({id:fid,kind:d.kind,need:d.need,at:Date.now()})}
     u.docs=docs;
+    /* 10 ديسمبر: الوحدة وأقساطها وبيانات مالكها والإشعار تُحفظ في عملية واحدة (المشكلة 32)، ونقل القطعة ينقل الدفعات والصور معها (المشكلة 2) */
+    const b=writeBatch(FS);const old=S.units[id];
     if(S.schema>=2){
-      const old=S.units[id];
       if(old&&old.plot!==u.plot&&!(CAN('insts')&&CAN('owner')))throw {code:'permission-denied'};
       const base={...u};delete base.insts;delete base.phone;delete base.nid;
-      await S.db.doc('units/'+id).set(base);
-      if(CAN('insts'))await S.db.doc('unitInst/'+id).set({plot:u.plot,insts:u.insts});
-      if(CAN('owner'))await S.db.doc('unitPriv/'+id).set({plot:u.plot,phone:u.phone,nid:u.nid});
-    }else await S.db.doc('units/'+id).set(u);
-    await logAct(E.mode==='new'?'unit-new':'unit-edit',E.mode==='new'?`أضاف وحدة جديدة ${name}${u.owner?' باسم '+u.owner:''}`:`عدّل بيانات ${name}`,id,to);
+      b.set(fdoc(FS,'units',id),base);
+      if(CAN('insts'))b.set(fdoc(FS,'unitInst',id),{plot:u.plot,insts:u.insts});
+      if(CAN('owner'))b.set(fdoc(FS,'unitPriv',id),{plot:u.plot,phone:u.phone,nid:u.nid});
+    }else b.set(fdoc(FS,'units',id),u);
+    if(old&&old.plot!==u.plot){const fids=new Set(docs.map(d=>d.id));
+      for(const p of [...S.payments,...(S.payVoid||[])].filter(p=>p.unitId===id)){b.update(fdoc(FS,'payments',p.id),{plot:u.plot});for(const x of (p.files||[])){const fid=typeof x==='string'?x:(x&&x.id);if(fid)fids.add(fid)}}
+      for(const fid of fids)if(!(E.docs||[]).some(d=>d.data&&d.id===fid))b.update(fdoc(FS,'files',fid),{plot:u.plot})}
+    const [aid,act]=actRec(E.mode==='new'?'unit-new':'unit-edit',E.mode==='new'?`أضاف وحدة جديدة ${name}${u.owner?' باسم '+u.owner:''}`:(old&&old.plot!==u.plot?`نقل ${name} من ${old.plot} مع دفعاتها`:`عدّل بيانات ${name}`),id,to);b.set(fdoc(FS,'activity',aid),act);
+    await b.commit();sendPush(aid);actPrune();
     rememberNotify(E.notify);
     toast((E.mode==='new'?'تمت إضافة الوحدة':'تم حفظ التعديلات')+(DM.on&&E.notify.mode!=='none'&&!otherMembers().length?'. '+DM_NOSEND:''));
     for(const fid of (E.rmDocs||[]))try{await S.db.doc('files/'+fid).delete()}catch(x){}
@@ -3588,7 +3624,8 @@ async function saveUnit(){if(roBlock())return;
 }
 async function deleteUnit(){if(roBlock())return;
   const u=S.units[E.id];
-  try{if(S.schema>=2){if(!(CAN('insts')&&CAN('owner')&&CAN('pays')))throw {code:'permission-denied'};await S.db.doc('unitInst/'+E.id).delete();await S.db.doc('unitPriv/'+E.id).delete()}await S.db.doc('units/'+E.id).delete();for(const d of (u&&u.docs)||[])try{await S.db.doc('files/'+d.id).delete()}catch(x){}await logAct('unit-del',`حذف الوحدة ${unitName(u)}`,null,'all');toast('تم حذف الوحدة');closeLayer()}catch(e){writeFail(e)}
+  try{const b=writeBatch(FS);if(S.schema>=2){if(!(CAN('insts')&&CAN('owner')&&CAN('pays')))throw {code:'permission-denied'};b.delete(fdoc(FS,'unitInst',E.id));b.delete(fdoc(FS,'unitPriv',E.id))}b.delete(fdoc(FS,'units',E.id));const [aid,act]=actRec('unit-del',`حذف الوحدة ${unitName(u)}`,null,'all');b.set(fdoc(FS,'activity',aid),act);await b.commit();sendPush(aid);actPrune();
+    for(const d of (u&&u.docs)||[])try{await S.db.doc('files/'+d.id).delete()}catch(x){}toast('تم حذف الوحدة');closeLayer()}catch(e){writeFail(e)}
 }
 
 /* ---------- notifications panel ---------- */
@@ -4099,6 +4136,8 @@ document.addEventListener('click',async e=>{
     case 'add-inst':{const last=E.insts[E.insts.length-1];let due='';if(last&&last.due){/* 9 ديسمبر: نفس يوم الأقساط السابقة، وآخر الشهر لو اليوم غير موجود */const days=E.insts.filter(x=>/^قسط/.test(x.label)&&x.due).map(x=>+x.due.slice(8,10));due=addMo(last.due,Math.max(1,num(E.gen.every)),days.length?Math.max(...days):0)}
       /* 9 ديسمبر: رقم القسط الجديد = أكبر رقم موجود + 1 (كان يتكرر بعد حذف قسط) */const n=E.insts.reduce((m,x)=>{const r=/^قسط\s*(\d+)/.exec(String(x.label||'').trim());return r?Math.max(m,+r[1]):m},0)+1;E.insts.push({id:'i'+Math.random().toString(36).slice(2,9),label:E.insts.length?'قسط '+n:'مقدم',due,amount:last?last.amount:'',note:''});$('#e_rows').innerHTML=instRowsHTML();$('#e_sum').innerHTML=editorSumHTML();break}
     case 'e-save': saveUnit();break;
+    case 'e-force': E.force=1;saveUnit();break;
+    case 'e-take': {const D=edDiff();if(D){const N=D.N;E.f={...N.f};E.insts=(N.raw.insts||[]).map(x=>({...x,amount:String(x.amount??'')}));E.docs=(N.raw.docs||[]).map(d=>({...d}));E.orig=JSON.parse(JSON.stringify({f:E.f,insts:edInsts(E.insts),docs:edDocs(E.docs)}));E.baseAt=N.at;E.conf=0;E.err='';renderEditor();toast('تم عرض آخر تعديل للوحدة')}break}
     case 'e-del': E.del=true;renderEditor();break;
     case 'e-del-no': E.del=false;renderEditor();break;
     case 'e-del-yes': deleteUnit();break;
@@ -4150,6 +4189,7 @@ function refresh(){recompute();renderBadge();
   const ae=document.activeElement;const typing=ae&&ae.closest&&ae.closest('#main .filters');
   if(!$('#res'))renderView();else if(!typing&&(!S._shapeOk)){renderView();S._shapeOk=true}else renderResults();
   if(S.drawer&&!W&&!E)renderDrawer();if(S.np)renderNP();
+  if(E)edChk();
 }
 function stopData(){S.dataGen=(S.dataGen||0)+1;for(const u of S.unsubs)try{u()}catch(e){};S.unsubs=[];S.dataStarted=false;S._base={};S._inst={};S._priv={};S.units={};S.payments=[];S.payVoid=[];S.payLog=[];S.activity=[];S.loaded={units:false,payments:false};S.actInit=false;S._shapeOk=false;S._instOk=false}
 function startData(){
