@@ -3949,7 +3949,7 @@ async function whLogout(){const tm=ms=>new Promise(r=>setTimeout(r,ms));let tok=
   const uid=AUTH.currentUser&&AUTH.currentUser.uid;
   if(tok&&uid){try{await Promise.race([updateDoc(fdoc0(FS,'push',uid),new FieldPath('tokens',tok),deleteField()),tm(4000)])}catch(e){}
     try{await Promise.race([(async()=>{const m=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js');if(await m.isSupported())await m.deleteToken(m.getMessaging(FA))})(),tm(4000)])}catch(e){}}
-  try{localStorage.removeItem('elb_push_tok');localStorage.setItem('elb_wipe','1');localStorage.removeItem('elb_nm');localStorage.removeItem('elb_auth')}catch(x){}
+  try{localStorage.removeItem('elb_push_tok');localStorage.setItem('elb_wipe','1');localStorage.removeItem('elb_nm');localStorage.removeItem('elb_auth');['elb_sys','elb_pick','elb_intro'].forEach(k=>sessionStorage.removeItem(k))}catch(x){}
   try{await fbOut(AUTH)}catch(x){}location.href='index.html'}
 /* ===== الجرد ===== */
 function newInv(){return {step:1,scope:'all',kind:'all',cats:[],pick:[],sq:'',d:today(),rows:{},note:'',ph:[],q:'',only:'',to:'all',ppl:[],busy:false,done:null,editId:null}}

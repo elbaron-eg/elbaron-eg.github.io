@@ -3705,7 +3705,7 @@ async function pushForget(){let tok='';try{tok=localStorage.getItem('elb_push_to
 async function logoutAll(auto){closeLayer();
   try{if(S.me&&S.db)await S.db.doc('presence/'+S.me).set({at:Date.now()-ONLINE_MS-1000})}catch(x){}
   await pushForget();
-  try{localStorage.setItem('elb_wipe','1');localStorage.removeItem('elb_nm');localStorage.removeItem('elb_auth');if(auto)sessionStorage.setItem('elb_out','auto')}catch(x){}
+  try{localStorage.setItem('elb_wipe','1');localStorage.removeItem('elb_nm');localStorage.removeItem('elb_auth');['elb_sys','elb_pick','elb_intro'].forEach(k=>sessionStorage.removeItem(k));if(auto)sessionStorage.setItem('elb_out','auto')}catch(x){}
   try{await signOut(AUTH)}catch(x){}
   location.reload()}
 async function pushRegister(ask){
