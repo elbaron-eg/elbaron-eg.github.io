@@ -3897,7 +3897,12 @@ async function savePay(){if(roBlock())return;
 /* ---------- إيصال الدفع ---------- */
 const AR_D=x=>String(x).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 /* 16 ديسمبر: الكلام الإنجليزي في الإيصال (4Edges، UG-55) كان بيتقلب ويدخل في العربي — كل كلمة إنجليزي بتتعزل وأرقامها تفضل زي ما هي */
-const rcAr=x=>String(x==null?'':x).replace(/[\u2066-\u2069\u200e\u200f]/g,'').split(/(\s+)/).map(w=>/[A-Za-z]/.test(w)?'\u2066'+w+'\u2069':AR_D(w)).join('');
+const rcAr=x=>{const T=String(x==null?'':x).replace(/[\u2066-\u2069\u200e\u200f]/g,'').split(/(\s+)/);const L=T.map(w=>/[A-Za-z]/.test(w));const isN=w=>/^[0-9.,\-\/]+$/.test(w);
+  /* رقم جنب كلمة إنجليزي («4 Edges») بيتعامل معاها كحتة واحدة */
+  for(let k=0;k<T.length;k++){if(!L[k]&&isN(T[k])){const a=T[k+2],b=T[k-2];if((a&&/[A-Za-z]/.test(a))||(b&&/[A-Za-z]/.test(b)))L[k]=true}}
+  let o='',buf=null;for(let k=0;k<T.length;k++){const w=T[k];if(/^\s+$/.test(w)){if(buf!==null&&L[k+1])buf+=w;else{if(buf!==null){o+='\u2066'+buf+'\u2069';buf=null}o+=w}continue}
+    if(L[k]){buf=buf===null?w:buf+w}else{if(buf!==null){o+='\u2066'+buf+'\u2069';buf=null}o+=AR_D(w)}}
+  if(buf!==null)o+='\u2066'+buf+'\u2069';return o};
 const r2=n=>Math.round(Math.abs(num(n))*100)/100;
 const arAmt=n=>{const x=r2(n);return AR_D(x.toLocaleString('en-US',{minimumFractionDigits:x%1?2:0,maximumFractionDigits:2})).replace('.','٫')};
 function arWords(n){n=Math.floor(r2(n));if(!n)return 'صفر';
