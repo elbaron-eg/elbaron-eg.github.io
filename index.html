@@ -2036,6 +2036,37 @@ html[data-theme="dark"] .au1 b,html[data-theme="dark"] .au1 span{color:#F2F5FB}h
 .b16{font:800 16px 'Readex Pro','IBM Plex Sans Arabic';border:1.5px solid rgba(255,255,255,.45);border-radius:8px;padding:2px 10px;unicode-bidi:isolate;white-space:nowrap}.b16.wt{background:#fff;color:#13254A;border-color:#fff}
 @media(max-width:600px){.r16 .i16:nth-child(3){flex-basis:100%;margin-top:4px}.r16 .i16:nth-child(3)::before{display:none}}
 </style>
+<style id="ubcss">
+.ub{display:grid;gap:3px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2,#F5F7FB);min-width:0;text-align:right}
+.ub1{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ub1 b{font:800 17px 'Readex Pro','IBM Plex Sans Arabic';color:#13254A;unicode-bidi:isolate;white-space:nowrap}.ub1 span{font:700 13.5px 'Readex Pro','IBM Plex Sans Arabic';color:#13254A}
+.ub2{display:block;font:600 13px 'Readex Pro','IBM Plex Sans Arabic';color:#2E3B58;line-height:1.6}
+html[data-theme="dark"] .ub{background:#17223B;border-color:#2C3A5A}html[data-theme="dark"] .ub1 b,html[data-theme="dark"] .ub1 span{color:#F2F5FB}html[data-theme="dark"] .ub2{color:#D3DDF0}
+.rblk{display:grid;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line)}.rbl{font-size:13px;color:var(--muted)}
+html[data-theme="dark"] .rc-det .rblk{border-color:var(--lg-line)}
+.pw-title .pw-o{display:flex;align-items:center;justify-content:space-between;gap:10px}.pw-o p{min-width:0}.pw-o .btn{flex:none}.pw-title .pw-u{display:grid;margin-top:6px}
+.receipt-h.rh-u{align-items:flex-start;padding:14px 16px 13px}.rhu{display:grid;gap:3px;min-width:0}
+.rhu1{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.rhu1 small{font:600 12.5px 'Readex Pro','IBM Plex Sans Arabic';color:#C9D4EC}.rhu1 b{font:800 21px 'Readex Pro','IBM Plex Sans Arabic';color:#fff;unicode-bidi:isolate;white-space:nowrap}
+.rhf{font:700 14.5px 'Readex Pro','IBM Plex Sans Arabic';font-style:normal;color:#fff}
+.rhu2{font:600 13.5px 'Readex Pro','IBM Plex Sans Arabic';color:#DCE4F4;line-height:1.6}
+.receipt-h.rh-u>span{flex:none;margin-top:6px}
+</style>
+<style id="ndside">
+/* 16 ديسمبر: العمود الجانبي — كل جزء لوحده، والفتح بينزل لتحت بس فمفيش حاجة فوقه بتتحرك */
+.nd-s{overflow:visible;height:auto!important;align-self:start;gap:12px}
+.nd-s>section,.nd-s>section.up{flex:none!important;min-height:0!important;overflow:hidden}
+.nd-s .nd-sh{cursor:pointer;border-bottom:1px solid transparent;transition:border-color .3s;user-select:none}.nd-s .nd-sh:focus-visible{outline:2px solid var(--nd-gold);outline-offset:-2px;border-radius:14px}
+.nd-s>section.op>.nd-sh{border-bottom-color:var(--nd-ln)}
+.nd-s .nd-sh>small{display:none}.nd-s .nd-sh .shc{display:inline!important}
+.nd-s .nd-sb{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s cubic-bezier(.16,1,.3,1),opacity .28s ease}
+.nd-s>section.op>.nd-sb{grid-template-rows:1fr;opacity:1}
+.nd-s .nd-sb>div{min-height:0;overflow:hidden;display:block}.nd-s>section.op>.nd-sb>div{max-height:460px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.nd-s .nd-xn{display:flex}.nd-s .feed{overflow:visible;flex:none}.nd-s .feed .li.cut{opacity:1}.nd-lpr .lpu{font-weight:700;color:var(--nd-tx)}
+.gp-d{display:grid;gap:2px;padding:7px 12px;border:1px dashed var(--line);border-radius:10px;min-width:0}.gp-d b{font-size:14px}.gp-d small{font-size:11.5px;color:var(--muted);line-height:1.5}
+.gp-tot{margin:2px 0 8px;padding:8px 12px;border-radius:10px;font-size:13px;line-height:1.7}.gp-tot span{display:block;font-size:12px;opacity:.85}.gp-tot.ok{background:#E8F5EE;color:#0B5C3A}.gp-tot.bad{background:#FBEAEA;color:#B4232A}
+html[data-theme="dark"] .gp-tot.ok{background:#12342A;color:#7FE0AE}html[data-theme="dark"] .gp-tot.bad{background:#3A1A1E;color:#FF8A80}
+.g-after{margin-top:10px}.g-after .seg{flex-wrap:wrap}
+@media(max-width:600px){.gp-row>.gp-d{grid-column:1;grid-row:3}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -2772,17 +2803,17 @@ function ndHTML(o){const {D,lateL,nearL,sold,us}=o;const N=ndSt0();S._ndSold=sol
   const byPlot={};for(const u of us){const k=u.plot||'بدون قطعة';const b=byPlot[k]||(byPlot[k]={n:0,price:0,paid:0,od:0});b.n++;const c=S.C[u.id];if(c.sold){b.price+=c.base;b.paid+=c.paid;b.od+=c.overdueAmt}}
   const PL=Object.entries(byPlot).sort((a,b)=>b[1].n-a[1].n);
   const plR=PL.map(([k,b])=>{const p=b.price?Math.round(b.paid/b.price*100):0;return `<button type="button" class="nd-plr${N.fp===k?' on':''}" data-ndp="${esc(k)}"><span class="nd-pln"><b>${k==='بدون قطعة'?k:'قطعة '+esc(k)}</b><small>${arTm(b.n,'وحدة واحدة','وحدتان','وحدات','وحدة')}</small></span><span class="nd-plm"><span class="nd-bar"><i style="width:${Math.max(2,p)}%"></i></span><small>محصّل ${fmt(b.paid)}${b.od?` • <em>متأخر ${fmt(b.od)}</em>`:''}</small></span><span class="nd-plp num"><bdi dir="ltr">${p}%</bdi></span></button>`});
-  const more=(rows,n,lbl,key)=>rows.slice(0,n).join('')+(rows.length>n?`<div class="nd-mr${N.side===key?' open':''}"><div>${rows.slice(n).join('')}</div></div>`:'');
-  const sbm=(key,lbl,n,show)=>show?`<button type="button" class="nd-sbm" data-nds="${key}" data-l="${lbl} (${n})">${N.side===key?'عرض أقل':lbl+' ('+n+')'}</button>`:'';
+  /* 16 ديسمبر: كل جزء في العمود الجانبي بيتفتح ويتقفل لوحده (طلب صاحب المشروع)، والمقفول عنوان + «عرض» */
+  const more=(rows)=>rows.join('');const sbm=()=>'';const OP=N.op||(N.op={});
   const xn=(t,b)=>`<div class="nd-xn"><span>${t}</span>${b}</div>`;
-  const cls=key=>N.side?(N.side===key?' big':' mini'):'';
-  const secPl=`<section class="nd-pl${cls('pl')}" data-sec="pl"><div class="nd-sh"><h2>القطع</h2><small>اختر قطعة لعرض عملائها فقط</small><span class="shc">عرض</span></div><div class="nd-sb"><div>${more(plR,2,'','pl')}${xn('القطع كلها هنا.','<button type="button" class="nd-lnk" data-view="units">صفحة الوحدات ‹</button>')}${sbm('pl','عرض كل القطع',PL.length,PL.length>2)}</div></div></section>`;
+  const cls=key=>OP[key]?' op':'';const shc=key=>`<span class="shc">${OP[key]?'إخفاء':'عرض'}</span>`;
+  const secPl=`<section class="nd-pl${cls('pl')}" data-sec="pl"><div class="nd-sh" role="button" tabindex="0" aria-expanded="${!!OP.pl}"><h2>القطع</h2>${shc('pl')}</div><div class="nd-sb"><div>${more(plR)}${xn('القطع كلها هنا.','<button type="button" class="nd-lnk" data-view="units">صفحة الوحدات ‹</button>')}${sbm('pl','عرض كل القطع',PL.length,PL.length>2)}</div></div></section>`;
   const ids=new Set(us.map(u=>u.id));
   const pays=CAN('pays')?S.payments.filter(p=>ids.has(p.unitId)).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||0)-(a.createdAt||0)).slice(0,10):[];
-  const lpR=pays.map(p=>{const u=S.units[p.unitId]||{};const nm=u.owner||'بدون مالك';return `<button type="button" class="nd-lpr" data-pay="${esc(p.id)}"><span class="av">${esc(initials(nm))}</span><span class="t"><b>${esc(nm)}</b><small>${esc(unitName(u))}</small></span><span class="a"><b class="num">${fmt(p.amount)}</b><small>${dDate(p.date)}${p.method?' • '+esc(p.method):''}</small></span></button>`});
-  const secLp=CAN('pays')?`<section class="nd-lp${cls('lp')}" data-sec="lp"><div class="nd-sh"><h2>آخر الدفعات</h2><span class="shc">عرض</span></div><div class="nd-sb"><div>${lpR.length?more(lpR,3,'','lp'):'<div class="nd-empty">لا توجد دفعات بعد</div>'}${xn('يُعرض هنا '+(lpR.length===1?'آخر دفعة':lpR.length===2?'آخر دفعتين':'آخر '+lpR.length+(lpR.length<=10?' دفعات':' دفعة'))+'.','<button type="button" class="nd-lnk" data-view="payments">صفحة المدفوعات ‹</button>')}${sbm('lp','عرض كل الدفعات',lpR.length,lpR.length>3)}</div></div></section>`:'';
+  const lpR=pays.map(p=>{const u=S.units[p.unitId]||{};const nm=u.owner||'بدون مالك';return `<button type="button" class="nd-lpr" data-pay="${esc(p.id)}"><span class="av">${esc(initials(nm))}</span><span class="t"><b>${esc(nm)}</b>${(()=>{const P=uParts(u);return `<small class="lpu"><bdi dir="ltr">${esc(P.no)}</bdi>${P.fl?' • '+esc(P.fl):''}</small>${P.sub?`<small>${esc(P.sub)}</small>`:''}`})()}</span><span class="a"><b class="num">${fmt(p.amount)}</b><small>${dDate(p.date)}${p.method?' • '+esc(p.method):''}</small></span></button>`});
+  const secLp=CAN('pays')?`<section class="nd-lp${cls('lp')}" data-sec="lp"><div class="nd-sh" role="button" tabindex="0" aria-expanded="${!!OP.lp}"><h2>آخر الدفعات</h2>${shc('lp')}</div><div class="nd-sb"><div>${lpR.length?more(lpR):'<div class="nd-empty">لا توجد دفعات بعد</div>'}${xn('يُعرض هنا '+(lpR.length===1?'آخر دفعة':lpR.length===2?'آخر دفعتين':'آخر '+lpR.length+(lpR.length<=10?' دفعات':' دفعة'))+'.','<button type="button" class="nd-lnk" data-view="payments">صفحة المدفوعات ‹</button>')}${sbm('lp','عرض كل الدفعات',lpR.length,lpR.length>3)}</div></div></section>`:'';
   const fa=S.activity.filter(dataAct).slice(0,20);
-  const secUp=`<section class="nd-up up${cls('up')}" data-sec="up"><div class="nd-sh"><h2>آخر التحديثات</h2><small>ما تم على النظام</small><span class="shc">عرض</span></div><div class="nd-sb"><div><div class="list feed">${feedHTML(fa,false)}</div>${xn('يُعرض هنا '+(fa.length===1?'آخر تحديث':fa.length===2?'آخر تحديثين':'آخر '+fa.length+(fa.length<=10?' تحديثات':' تحديثًا'))+'.','<button type="button" class="nd-lnk" data-ndbell="1">كل التحديثات ‹</button>')}${sbm('up','عرض كل التحديثات',fa.length,fa.length>1)}</div></div></section>`;
+  const secUp=`<section class="nd-up${cls('up')}" data-sec="up"><div class="nd-sh" role="button" tabindex="0" aria-expanded="${!!OP.up}"><h2>آخر التحديثات</h2>${shc('up')}</div><div class="nd-sb"><div><div class="list feed">${feedHTML(fa,false)}</div>${xn('يُعرض هنا '+(fa.length===1?'آخر تحديث':fa.length===2?'آخر تحديثين':'آخر '+fa.length+(fa.length<=10?' تحديثات':' تحديثًا'))+'.','<button type="button" class="nd-lnk" data-ndbell="1">كل التحديثات ‹</button>')}${sbm('up','عرض كل التحديثات',fa.length,fa.length>1)}</div></div></section>`;
   const go=HSEC[N.tab]&&HSEC[N.tab].go;
   return `${strip}<div class="nd"><section class="nd-m"><div class="nd-tabs" role="tablist">${tabs}</div><div class="nd-md"><div class="nd-body"><i class="nd-ind"></i>${lists}<div class="nd-tsum" hidden></div></div><aside class="nd-pane"></aside></div><button type="button" class="nd-foot" data-ndfoot="1">عرض الكل في صفحة الوحدات ‹</button></section><aside class="nd-s">${secPl}${secLp}${secUp}</aside></div>`;
 }
@@ -2860,10 +2891,15 @@ function ndMount(){const root=document.querySelector('.nd');if(!root)return;cons
   function setTab(k){const old=cur();if(!old||old.dataset.k===k)return;const TB=['late','due','next','near'];const dir=TB.indexOf(k)>TB.indexOf(old.dataset.k)?1:-1;N.tab=k;
     root.querySelectorAll('.nd-tab').forEach(t=>{const o=t.dataset.k===k;t.classList.toggle('on',o);t.setAttribute('aria-selected',o)});
     root.querySelectorAll('.nd-l').forEach(l=>l.classList.toggle('on',l.dataset.k===k));const nl=cur();nl.style.setProperty('--d',dir);nl.classList.remove('in');void nl.offsetWidth;nl.classList.add('in');lft();paint(dir)}
-  function lockSide(){if(!side||!mc)return;side.style.height=Math.round((mc.getBoundingClientRect().bottom-side.getBoundingClientRect().top)/ZF())+'px'}
+  function lockSide(){if(side)side.style.height='';return;if(!side||!mc)return;side.style.height=Math.round((mc.getBoundingClientRect().bottom-side.getBoundingClientRect().top)/ZF())+'px'}
   const up=side.querySelector('[data-sec=up]'),fd=up&&up.querySelector('.feed');
-  function fitUp(){if(!fd)return;const rs=[...fd.children];rs.forEach(r=>r.classList.remove('cut'));fd.classList.remove('fade');if(up.classList.contains('big'))return;const fb=fd.getBoundingClientRect().bottom;let n=0;rs.forEach(r=>{if(r.getBoundingClientRect().bottom>fb+1){r.classList.add('cut');n++}});fd.classList.toggle('fade',n>0)}
+  function fitUp(){return;if(!fd)return;const rs=[...fd.children];rs.forEach(r=>r.classList.remove('cut'));fd.classList.remove('fade');if(up.classList.contains('big'))return;const fb=fd.getBoundingClientRect().bottom;let n=0;rs.forEach(r=>{if(r.getBoundingClientRect().bottom>fb+1){r.classList.add('cut');n++}});fd.classList.toggle('fade',n>0)}
   /* 15 ديسمبر: فتح/قفل أجزاء العمود الجانبي كان بيتقطّع (3 أجزاء بتتغير مقاساتها مع بعض). دلوقتي: يختفي بهدوء ← يتبدّل مرة واحدة ← يظهر بهدوء */
+  function sideNat(){const cs=[...side.children];return cs.reduce((t,c)=>t+c.offsetHeight,0)+12*Math.max(0,cs.length-1)}
+  /* القفل جنب آخر الصفحة كان بيخلّي الصفحة تنط (الصفحة بتقصر فجأة). الطول بيفضل محجوز ويتساب بالراحة وانت طالع */
+  function sideRel(){const ex=side.offsetHeight-sideNat();if(ex<=0){side.style.minHeight='';removeEventListener('scroll',sideRel);return}const room=document.scrollingElement.scrollHeight-scrollY-innerHeight;if(room>0)side.style.minHeight=Math.max(sideNat(),side.offsetHeight-room)+'px'}
+  function ndTog(sh){const sec=sh.parentElement,k=sec.dataset.sec,o=!sec.classList.contains('op');if(!o){side.style.minHeight=side.offsetHeight+'px';removeEventListener('scroll',sideRel);addEventListener('scroll',sideRel,{passive:true})}else setTimeout(sideRel,450);const OP=N.op||(N.op={});OP[k]=o;sec.classList.toggle('op',o);sh.setAttribute('aria-expanded',o);const c=sh.querySelector('.shc');if(c)c.textContent=o?'إخفاء':'عرض';const b=sec.querySelector('.nd-sb>div');if(b&&o)b.scrollTop=0}
+  side.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.nd-s>section>.nd-sh')){e.preventDefault();ndTog(e.target)}});
   function setSide(st,anc){const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(rm||!side.animate){setSide0(st,anc);return}if(side._sw)return;side._sw=1;const a=side.animate([{opacity:1},{opacity:0}],{duration:120,easing:'ease-out',fill:'forwards'});a.onfinish=()=>{side.classList.add('ndt');setSide0(st,anc);const b=side.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.16,1,.3,1)'});a.cancel();b.onfinish=()=>{side._sw=0};requestAnimationFrame(()=>requestAnimationFrame(()=>side.classList.remove('ndt')))}}
   function setSide0(st,anc){N.side=st;const a0=anc?anc.getBoundingClientRect().top:0;side.querySelectorAll('[data-sec]').forEach(sec=>{const key=sec.dataset.sec;sec.classList.toggle('big',key===st);sec.classList.toggle('mini',!!st&&key!==st);const mr=sec.querySelector('.nd-mr');if(mr)mr.classList.toggle('open',key===st);const b=sec.querySelector('.nd-sbm');if(b)b.textContent=key===st?'عرض أقل':b.dataset.l;const sc=sec.querySelector('.nd-sb>div');if(sc)sc.scrollTop=0});const t0=performance.now();(function q(){fitUp();/* 12 ديسمبر: الجزء اللي اتضغط يفضل مكانه والصفحة متتنططش */if(anc&&scrollY>0){const d=Math.round(anc.getBoundingClientRect().top-a0);if(d)window.scrollTo({top:Math.max(0,scrollY+d),behavior:'instant'})}if(performance.now()-t0<520)requestAnimationFrame(q)})()}
   applyF();
@@ -2880,8 +2916,7 @@ function ndMount(){const root=document.querySelector('.nd');if(!root)return;cons
     const mo=t.closest('[data-ndmore]');if(mo){const l=cur(),k=l.dataset.k;const before=rows().length;N.pg[k]=(N.pg[k]||PG)+PG;applyF();const rs=rows();rs.slice(before).forEach((r,j)=>{r.style.setProperty('--i',j);r.classList.remove('newin');void r.offsetWidth;r.classList.add('newin')});setTimeout(()=>{if(rs[before])rs[before].scrollIntoView({block:'nearest',behavior:RMq()?'auto':'smooth'})},60);placeInd();return}
     if(t.closest('[data-ndpclr]')){N.fp='';root.querySelectorAll('.nd-plr').forEach(x=>x.classList.remove('on'));applyF();paint(1);return}
     const pl=t.closest('[data-ndp]');if(pl){N.fp=N.fp===pl.dataset.ndp?'':pl.dataset.ndp;root.querySelectorAll('.nd-plr').forEach(x=>x.classList.toggle('on',x.dataset.ndp===N.fp));const l=cur();l.style.transition='opacity .18s';l.style.opacity=0;setTimeout(()=>{applyF();l.classList.remove('in');void l.offsetWidth;l.style.setProperty('--d',1);l.classList.add('in');l.style.opacity=1;paint(1)},180);return}
-    const sb=t.closest('[data-nds]');if(sb){setSide(N.side===sb.dataset.nds?null:sb.dataset.nds,sb.closest('[data-sec]'));return}
-    const ms=t.closest('.nd-s>section.mini');if(ms&&t.closest('.nd-sh')){setSide(null);return}
+    const sh=t.closest('.nd-s>section>.nd-sh');if(sh){ndTog(sh);return}
     const bl=t.closest('[data-ndbell]');if(bl){const b=document.getElementById('bell');if(b)b.click();return}
     const ft=t.closest('[data-ndfoot]');if(ft){const k=cur().dataset.k;S.fu.status=HSEC[k]&&HSEC[k].go?HSEC[k].go:k==='near'?'قرب':'';goView('units');return}
     const py=t.closest('[data-ndpay]');if(py){if(roBlock())return;openPay({unitId:py.dataset.ndpay,kind:py.dataset.kind||''});return}
@@ -3192,6 +3227,9 @@ function actParts(a){const u=a.unitId&&S.units[a.unitId];let t=String(a.text||''
   return {act:(b+(r?' '+r.replace(/^—\s*/,''):'')).trim(),u,det}}
 function actUnitHTML(u){const fl=String(u.floor||'').trim(),flt=fl?(fl.includes('دور')?fl:'الدور '+fl):'',pl=String(u.plot||'').trim(),plt=pl?(/^قطع/.test(pl)?pl:'قطعة '+pl):'';
   return `<span class="au"><span class="au1"><b dir="ltr">${esc(u.number||'—')}</b>${flt?`<span>${esc(flt)}</span>`:''}</span><span class="au2">${esc(isoL(u.type||''))}${plt?` — ${esc(plt)}`:''}</span></span>`}
+/* 16 ديسمبر: صندوق الوحدة الموحّد (الرقم والدور، ثم النوع والقطعة والعمارة) — في تفاصيل الدفعة وتسجيل الدفعة */
+function uParts(u){const fl=String(u.floor||'').trim(),pl=String(u.plot||'').trim();return {no:String(u.number||'').trim(),fl:fl?(fl.includes('دور')?fl:'الدور '+fl):'',sub:[String(u.type||'').trim(),pl?(/^قطع/.test(pl)?pl:'قطعة '+pl):'',u.building?'عمارة '+u.building:''].filter(Boolean).map(isoL).join(' — ')}}
+function uBox(u){const P=uParts(u);return `<span class="ub"><span class="ub1"><b dir="ltr">${esc(P.no||'—')}</b>${P.fl?`<span>${esc(P.fl)}</span>`:''}</span>${P.sub?`<span class="ub2">${esc(P.sub)}</span>`:''}</span>`}
 function actBody(a,n){const P=actParts(a);if(!P)return `<span class="t1"><b>${esc(n)}</b> ${esc(isoL(a.text))}</span>`;
   return `<span class="t1"><b>${esc(n)}</b> ${esc(isoL(P.act))}</span>${actUnitHTML(P.u)}${P.det.length?`<span class="ad">${P.det.map(d=>`<span>${esc(isoL(d))}</span>`).join('')}</span>`:''}`}
 function feedHTML(arr,markUnread,lastSeen){
@@ -3200,7 +3238,7 @@ function feedHTML(arr,markUnread,lastSeen){
     const un=markUnread&&a.ts>(lastSeen||0)&&forMe(a);
     if(a.msg)return `<div class="li li-mc">${un?'<span class="unread-dot" aria-label="جديد"></span>':''}${msgCardHTML(a.msg,{id:a.id,who:n,when:relTime(a.ts),note:a.msg.note})}</div>`;
     const tag=a.unitId&&S.units[a.unitId]?'button':'div';
-    return `<${tag} class="li${/msg$/.test(a.type||'')?' li-msg':''}" ${tag==='button'?`data-unit="${esc(a.unitId)}" data-np-close="1"`:''}>${un?'<span class="unread-dot" aria-label="جديد"></span>':''}<span class="who" style="background:${colorFor(a.by)}">${esc(initials(a.by?S.users[a.by]?.name:'ن'))}</span><span class="main"><span class="t1"><b>${esc(n)}</b> ${esc(isoL(a.text))}</span><span class="t2">${relTime(a.ts)}</span></span></${tag}>`}).join('');
+    return `<${tag} class="li${/msg$/.test(a.type||'')?' li-msg':''}" ${tag==='button'?`data-unit="${esc(a.unitId)}" data-np-close="1"`:''}>${un?'<span class="unread-dot" aria-label="جديد"></span>':''}<span class="who" style="background:${colorFor(a.by)}">${esc(initials(a.by?S.users[a.by]?.name:'ن'))}</span><span class="main">${actBody(a,n)}<span class="t2">${relTime(a.ts)}</span></span></${tag}>`}).join('');
 }
 function resolveNames(){}
 /* ---------- unit drawer ---------- */
@@ -3731,7 +3769,7 @@ function receiptHTML(){
    <div class="receipt-h"><b>إيصال دفعة</b><span>${W.date?dDate(W.date):'بدون تاريخ'}</span></div>
    <div class="receipt-amt"><div class="v">${amt?fmt(amt):'0'} <small>جنيه</small></div><div class="s">${esc(W.method||'طريقة الدفع غير محددة')}${W.receipt?' • إيصال رقم '+esc(W.receipt):''}</div></div>
    <div class="rrow"><span>المالك</span><b>${u?esc(u.owner||'—'):'<span class="hint">اختر الوحدة</span>'}</b></div>
-   <div class="rrow"><span>الوحدة</span><b>${u?esc(unitName(u)):'—'}</b></div>
+   <div class="rblk"><span class="rbl">الوحدة</span>${u?uBox(u):'<b>—</b>'}</div>
    ${u&&amt&&CAN('insts')?rows.map(r=>`<div class="rrow"><span>${esc(r.x.label)}</span><b class="num">${fmt(r.o)} ${r.done?'<span class="pill ok">يكتمل</span>':'<span class="pill due">جزئي</span>'}</b></div>`).join('')+((simPay()||{}).over&&c.insts.length?`<div class="rrow"><span>زيادة عن الجدول</span><b class="num" style="color:var(--late)">${fmt(simPay().over)}</b></div>`:''):''}
    ${u?`<div class="receipt-foot"><div class="rrow" style="padding:4px 0;border:0"><span>المتأخر بعد الدفعة</span><b class="num" style="color:${lateAfter()?'var(--late)':'var(--ok)'}">${fmt(lateAfter())}</b></div><div class="rrow" style="padding:4px 0;border:0"><span>المتبقي على الوحدة</span><b class="num">${fmt(Math.max(0,(c.price||c.instTotal)-B))}</b></div></div>`:''}
   </div>`;
@@ -3754,7 +3792,7 @@ function renderPay(){
     const cq=c&&W.mode==='edit'?(W.kind==='maint'?calc0(mUnit(u),(c.pays||[]).filter(x=>x.id!==W.id)):calc(u,(c.allPays||c.pays||[]).filter(x=>x.id!==W.id))):c;const cqL=cq?(cq.iOverdueAmt??cq.overdueAmt):0;
     const nextRem=cq?cq.insts.find(x=>x.rem>0):null;
     
-    main=`<div class="pw-title"><h3>${W.ro?'تفاصيل الدفعة':'تفاصيل الدفعة'}</h3><p>${esc(u.owner||'')} • ${esc(unitName(u))} ${W.ro?'':`<button class="btn sm ghost" data-act="w-change">تغيير الوحدة</button>`}</p></div>
+    main=`<div class="pw-title"><h3>${W.ro?'تفاصيل الدفعة':'تفاصيل الدفعة'}</h3><div class="pw-o"><p>${esc(u.owner||'')}</p>${W.ro?'':`<button class="btn sm ghost" data-act="w-change">تغيير الوحدة</button>`}</div><div class="pw-u">${uBox(u)}</div></div>
      ${wKindHTML(u)}
      <div class="field"><span>المبلغ</span><div class="amount-box"><input id="w_amount" data-w="amount" inputmode="numeric" placeholder="0" value="${W.amount?fmt(W.amount):''}" autocomplete="off" aria-label="المبلغ" ${W.ro?'readonly':''}><span>جنيه</span></div></div>
      ${cq&&!W.ro?`<div class="quick">${cqL?`<button data-quick="${cqL}">كامل المتأخر • ${fmt(cqL)}</button>`:''}${nextRem?`<button data-quick="${nextRem.rem}">${esc(nextRem.label)} • ${fmt(nextRem.rem)}</button>`:''}${cq.remaining>0?`<button data-quick="${cq.remaining}">كامل المتبقي • ${fmt(cq.remaining)}</button>`:''}</div>`:''}
@@ -3880,10 +3918,9 @@ const rcIName=l=>{const m=/^قسط\s*(\d+)$/.exec(String(l||'').trim());return m
 function rcDetails(pid){const D=rcData(pid);if(!D)return '';const {p,u,c}=D;if(!u)return '<div class="empty">الوحدة الخاصة بهذه الدفعة ممسوحة.</div>';const ins=CAN('insts')&&D.hasList;
   const lt=c.overdueAmt||0,rem=Math.max(0,c.remaining||0);const same=ins&&Math.round(D.ra)===Math.round(rem);
   return `<div class="receipt rc-det">
-   <div class="receipt-h"><b>${esc(unitName(u))}</b><span>${p.date?dDate(p.date):'بدون تاريخ'}</span></div>
+   <div class="receipt-h rh-u">${(()=>{const P=uParts(u);return `<div class="rhu"><div class="rhu1"><small>وحدة</small><b dir="ltr">${esc(P.no||'—')}</b></div>${P.fl?`<i class="rhf">${esc(P.fl)}</i>`:''}${P.sub?`<div class="rhu2">${esc(P.sub)}</div>`:''}</div>`})()}<span>${p.date?dDate(p.date):'بدون تاريخ'}</span></div>
    <div class="receipt-amt"><div class="v">${fmt(p.amount)} <small>جنيه</small></div><div class="s">${esc(p.method||'طريقة الدفع غير محددة')}${p.receipt?' • رقم الإيصال '+esc(p.receipt):''}</div></div>
    <div class="rrow"><span>المالك</span><b>${esc(u.owner||'—')}</b></div>
-   ${u.building||u.floor?`<div class="rrow"><span>المكان</span><b>${u.building?'عمارة '+esc(u.building):''}${u.building&&u.floor?' • ':''}${u.floor?esc(String(u.floor).includes('دور')?u.floor:'دور '+u.floor):''}</b></div>`:''}
    ${ins?`<div class="sec-t rc-st">خُصمت من</div>${D.take.map(r=>`<div class="rrow"><span>${esc(r.x.label)} • ${r.x.due?dDate(r.x.due):'بدون تاريخ'}</span><b class="num">${fmt(r.t)} ${r.done?'<span class="pill ok">مسدد</span>':'<span class="pill due">جزئي</span>'}</b></div>`).join('')||'<div class="rrow"><span>لم تُخصم من قسط</span><b>—</b></div>'}${D.over?`<div class="rrow"><span>زيادة عن الجدول</span><b class="num" style="color:var(--late)">${fmt(D.over)}</b></div>`:''}
    ${same?'':`<div class="rrow"><span>المتبقي بعد هذه الدفعة</span><b class="num">${D.rn||D.dn||(D.pa||[]).length?fmt(D.ra)+' <small class="hint">('+remCnt(D.rn,D.dn,D.pa)+')</small>':'<span class="pill ok">تم السداد</span>'}</b></div>`}`:''}
    ${p.notes?`<div class="rrow"><span>ملاحظات</span><b style="font-weight:600">${esc(p.notes)}</b></div>`:''}
@@ -3999,7 +4036,7 @@ function openEditor(id){
    :{plot:S.f.plot||'',building:'',type:'محل',activity:'',number:'',floor:'',area:'',owner:'',phone:'',nid:'',contract:TODAY,price:'',notes:'',owner2:'',phone2:'',nid2:''},
    insts:u?(u.insts||[]).map(x=>({...x,amount:x.amount==null||x.amount===''?'':fmtIn(x.amount)})):[],
    maint:u?(u.maint||[]).map(x=>({...x,amount:x.amount==null||x.amount===''?'':fmtIn(x.amount)})):[],o2:!!(u&&(u.owner2||u.phone2||u.nid2)),
-   gen:{down:'',downDate:u?.contract||TODAY,sync:true,split:false,dparts:[{amount:'',date:''}],yr:false,yparts:[{amount:'',date:''}],after:'down',n:'8',every:'3',first:''},docs:(u&&u.docs||[]).map(d=>({...d})),rmDocs:[],err:'',del:false,notify:defaultNotify()};
+   gen:{down:'',downDate:u?.contract||TODAY,sync:true,split:false,dparts:[{amount:'',date:''}],yr:false,yparts:[{amount:'',date:''}],after:'down',yrIn:true,p1:'',p1Man:false,n:'8',every:'3',first:''},docs:(u&&u.docs||[]).map(d=>({...d})),rmDocs:[],err:'',del:false,notify:defaultNotify()};
   /* 10 ديسمبر: نسخة من الوحدة وقت فتح التعديل، لمعرفة ما غيّره الزميل أثناء التعديل (المشكلة 33) */
   E.mgen={mode:E.maint.length>1?'multi':E.maint.length?'one':'none',total:'',n:'3',every:'3',first:''};
   E.orig=u?JSON.parse(JSON.stringify({f:E.f,insts:edInsts(E.insts),docs:edDocs(E.docs),maint:edInsts(E.maint)})):null;E.baseAt=u?u.updatedAt||0:0;
@@ -4095,39 +4132,47 @@ function renderEditor(){
   const mb=$('.m-b');if(mb)mb.scrollTop=scroll;
 }
 function genPlan(){const g=E.gen,price=num(E.f.price),down=num(g.down),n=Math.max(0,Math.round(num(g.n))),ev=Math.max(1,num(g.every));
-  const dd=(g.sync&&E.f.contract)?E.f.contract:(g.downDate||TODAY);/* 15 ديسمبر: الأقساط تبدأ بعد آخر جزء من المقدم */let ld=g.split?(g.dparts||[]).reduce((m,x)=>x.date&&x.date>m?x.date:m,dd):dd;{const yf=yFirst(g);if(g.yr&&g.after==='yr'&&yf&&yf>ld)ld=yf}const first=g.first||addMo(ld,ev);
-  const yrT=g.yr?(g.yparts||[]).reduce((t,x)=>t+num(x.amount),0):0;/* 15 ديسمبر: القسمة بالجنيه زي العقود (1,960,200 ÷ 24 = 81,675)، والكسر بيتضاف لآخر قسط */const rest=price-down-yrT,per=n?Math.floor(rest/n):0,last=n?rest-per*(n-1):0;
-  const due=i=>g.first?addMo(g.first,ev*i):addMo(ld,ev*(i+1));return {price,down,n,ev,dd,ld,first,rest,per,last,due,yrT,autoFirst:!g.first}}
+  const dd=(g.sync&&E.f.contract)?E.f.contract:(g.downDate||TODAY);/* 15 ديسمبر: الأقساط تبدأ بعد آخر جزء من المقدم */const dl=g.split?(g.dparts||[]).reduce((m,x)=>x.date&&x.date>m?x.date:m,dd):dd;/* 16 ديسمبر: أول قسط يبدأ بعد (الجزء الأول من المقدم / آخر جزء / أول دفعة سنوية / آخر دفعة سنوية) */let ld=dl;{const a=gAfter(g),yf=yFirst(g),yl=yLast(g);if(a==='p1')ld=dd;else if(a==='yr'&&yf)ld=yf>dl?yf:dl;else if(a==='yrL'&&yl)ld=yl>dl?yl:dl}const first=g.first||addMo(ld,ev);
+  const yrA=g.yr?(g.yparts||[]).reduce((t,x)=>t+num(x.amount),0):0,yrT=g.yr&&g.yrIn!==false?yrA:0;/* 15 ديسمبر: القسمة بالجنيه زي العقود (1,960,200 ÷ 24 = 81,675)، والكسر بيتضاف لآخر قسط */const rest=price-down-yrT,per=n?Math.floor(rest/n):0,last=n?rest-per*(n-1):0;
+  const due=i=>g.first?addMo(g.first,ev*i):addMo(ld,ev*(i+1));return {price,down,n,ev,dd,ld,first,rest,per,last,due,yrT,yrA,autoFirst:!g.first}}
 /* 15 ديسمبر: المقدم على دفعتين — جزء يوم التعاقد وجزء يُستحق في تاريخ لاحق */
-function gSplitHTML(){const g=E.gen,P=g.dparts||[];const d=num(g.down),rest=P.reduce((t,x)=>t+num(x.amount),0);
-  return `<label class="g-split"><input type="checkbox" id="g_splitc" ${g.split?'checked':''}> المقدم على أكثر من دفعة <small class="hint">(جزء يُدفع الآن والباقي في مواعيد لاحقة)</small></label>${g.split?`<div class="g-s2">
-   <div class="gp-first">المدفوع يوم التعاقد (${dDate((g.sync&&E.f.contract)?E.f.contract:(g.downDate||TODAY))}): <b class="num" id="g_p1">${d?fmt(Math.max(0,d-rest)):'—'}</b> جنيه <small class="hint">يُحسب تلقائياً — المقدم ناقص الأجزاء التالية</small></div>
+function gP1(g){const d=num(g.down),r=(g.dparts||[]).reduce((t,x)=>t+num(x.amount),0);return g.p1Man?num(g.p1):Math.max(0,d-r)}
+function gP1Line(){const g=E.gen,d=num(g.down),r=(g.dparts||[]).reduce((t,x)=>t+num(x.amount),0),p1=gP1(g),t=p1+r;if(!d)return '';
+  return t===d?`<div class="gp-tot ok">مجموع الأجزاء <b class="num">${fmt(t)}</b> = المقدم <b class="num">${fmt(d)}</b>${p1?'':'<span>لا يُدفع شيء من المقدم في تاريخ الجزء الأول.</span>'}</div>`:`<div class="gp-tot bad">مجموع الأجزاء <b class="num">${fmt(t)}</b>، والمقدم <b class="num">${fmt(d)}</b> — ${t>d?'زيادة':'ناقص'} <b class="num">${fmt(Math.abs(t-d))}</b> جنيه. راجع المبالغ.</div>`}
+function gSplitHTML(){const g=E.gen,P=g.dparts||[];const d1=(g.sync&&E.f.contract)?E.f.contract:(g.downDate||TODAY);
+  return `<label class="g-split"><input type="checkbox" id="g_splitc" ${g.split?'checked':''}> المقدم على أكثر من دفعة <small class="hint">(كل جزء بمبلغه وتاريخه)</small></label>${g.split?`<div class="g-s2">
+   <div class="gp-row gp-1"><span class="gp-l">الجزء الأول</span><input class="inp num" id="g_p1" data-gp1="1" inputmode="numeric" aria-label="مبلغ الجزء الأول" value="${esc(fmtMoney(String(gP1(g))))}"><span class="gp-d"><b class="num">${dDate(d1)}</b><small>${g.sync?'يوم التعاقد':'تاريخ المقدم'} — يتغيّر من «تاريخ المقدم» أعلاه</small></span><span></span></div>
    ${P.map((x,k)=>`<div class="gp-row"><span class="gp-l">الجزء ${arOrd(k+2)}</span><input class="inp num" data-gp="${k}:amount" inputmode="numeric" aria-label="المبلغ" placeholder="المبلغ" value="${esc(fmtMoney(x.amount))}"><span class="dpk"><input type="text" class="inp dtx" inputmode="numeric" maxlength="10" dir="ltr" autocomplete="off" placeholder="سنة/شهر/يوم" value="${x.date?dDate(x.date):''}"><input class="inp" type="date" data-gp="${k}:date" value="${esc(x.date||'')}" tabindex="-1" aria-hidden="true"><button type="button" class="dcal" tabindex="-1" aria-label="اختار من النتيجة">${icCal}</button></span>${P.length>1?`<button class="icon-btn" data-gp-del="${k}" aria-label="حذف الجزء">${ic.trash}</button>`:'<span></span>'}</div>`).join('')}
-   <button type="button" class="btn sm ghost" data-act="gp-add">${ic.plus} إضافة جزء آخر للمقدم</button></div>`:''}${gYrHTML()}`}
+   <div id="g_p1t">${gP1Line()}</div>
+   <button type="button" class="btn sm ghost" data-act="gp-add">${ic.plus} إضافة جزء آخر للمقدم</button></div>`:''}${gYrHTML()}${gAfterHTML()}`}
 function dSplitBtn(){if(!E||!E.insts.some(x=>/^مقدم/.test(x.label||'')))return '';const one=E.insts.filter(x=>/^مقدم/.test(x.label||''));return `<button class="btn sm ghost" data-act="dn-split">${one.length===1?'تقسيم المقدم على أكثر من دفعة':'إضافة جزء آخر للمقدم'}</button>`}
 /* 15 ديسمبر: دفعات سنوية — مبالغ منفصلة عن المقدم والأقساط، وتُحسب ضمن السعر */
 const arOrdF=n=>['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة','التاسعة','العاشرة'][n-1]||('رقم '+n);
+function yLast(g){return (g.yparts||[]).reduce((m,x)=>x.date&&x.date>m?x.date:m,'')}
+function gAfter(g){const a=g.after||'down';if((a==='yr'||a==='yrL')&&!g.yr)return 'down';if(a==='p1'&&!g.split)return 'down';return a}
+function gAfterHTML(){const g=E.gen;if(!g.split&&!g.yr)return '';const a=gAfter(g);const o=[];if(g.split)o.push(['p1','الجزء الأول من المقدم'],['down','آخر جزء من المقدم']);else o.push(['down','المقدم']);if(g.yr)o.push(['yr','أول دفعة سنوية'],['yrL','آخر دفعة سنوية']);
+  return `<div class="field g-after"><span>أول قسط يبدأ بعد</span><div class="seg" role="group">${o.map(([k,l])=>`<button type="button" data-gafter="${k}" aria-pressed="${a===k}">${l}</button>`).join('')}</div><span class="hint">حسب العقد. لو كتبت «تاريخ أول قسط» بنفسك، يُؤخذ كما هو.</span></div>`}
 function yFirst(g){return (g.yparts||[]).reduce((m,x)=>x.date&&(!m||x.date<m)?x.date:m,'')}
 function gYrHTML(){const g=E.gen,P=g.yparts||[];
   return `<label class="g-split"><input type="checkbox" id="g_yrc" ${g.yr?'checked':''}> توجد دفعات سنوية <small class="hint">(مبالغ غير الأقساط، ممكن تختلف من سنة لسنة)</small></label>${g.yr?`<div class="g-s2">
    ${P.map((x,k)=>`<div class="gp-row"><span class="gp-l">الدفعة ${arOrdF(k+1)}</span><input class="inp num" data-gy="${k}:amount" inputmode="numeric" aria-label="المبلغ" placeholder="المبلغ" value="${esc(fmtMoney(x.amount))}"><span class="dpk"><input type="text" class="inp dtx" inputmode="numeric" maxlength="10" dir="ltr" autocomplete="off" placeholder="سنة/شهر/يوم" value="${x.date?dDate(x.date):''}"><input class="inp" type="date" data-gy="${k}:date" value="${esc(x.date||'')}" tabindex="-1" aria-hidden="true"><button type="button" class="dcal" tabindex="-1" aria-label="اختار من النتيجة">${icCal}</button></span>${P.length>1?`<button class="icon-btn" data-gy-del="${k}" aria-label="حذف الدفعة">${ic.trash}</button>`:'<span></span>'}</div>`).join('')}
-   <button type="button" class="btn sm ghost" data-act="gy-add">${ic.plus} إضافة دفعة سنوية أخرى</button></div><div class="field" style="margin-top:8px"><span>أول قسط يبدأ بعد</span><div class="seg" role="group"><button type="button" data-gafter="down" aria-pressed="${g.after!=='yr'}">آخر جزء من المقدم</button><button type="button" data-gafter="yr" aria-pressed="${g.after==='yr'}">أول دفعة سنوية</button></div><span class="hint">حسب العقد. لو كتبت «تاريخ أول قسط» بنفسك، يُؤخذ كما هو.</span></div>`:''}`}
+   <button type="button" class="btn sm ghost" data-act="gy-add">${ic.plus} إضافة دفعة سنوية أخرى</button></div><div class="field g-after"><span>حساب قيمة القسط</span><div class="seg" role="group"><button type="button" data-gyin="1" aria-pressed="${g.yrIn!==false}">بعد خصم الدفعات السنوية</button><button type="button" data-gyin="0" aria-pressed="${g.yrIn===false}">من غير خصم الدفعات السنوية</button></div><span class="hint">${g.yrIn!==false?'(السعر − المقدم − الدفعات السنوية) ÷ عدد الأقساط':'(السعر − المقدم) ÷ عدد الأقساط، والدفعات السنوية تُضاف عليها'}</span></div>`:''}`}
 function gYrSet(on){if(!E)return;const b=$('#layer .m-b'),y=b?b.scrollTop:0;E.gen.yr=on;const el=document.getElementById('g_split');if(el)el.innerHTML=gSplitHTML();genCalcUpd();if(b)b.scrollTop=y}
-function gYrErr(){const g=E.gen;if(!g.yr)return '';const P=g.yparts||[];for(let k=0;k<P.length;k++){if(!(num(P[k].amount)>0))return `اكتب مبلغ الدفعة السنوية ${arOrdF(k+1)}.`;if(!P[k].date)return `حدِّد تاريخ الدفعة السنوية ${arOrdF(k+1)}.`};const PL=genPlan();if(PL.rest<0)return 'إجمالي المقدم والدفعات السنوية أكبر من السعر.';return ''}
+function gYrErr(){const g=E.gen;if(!g.yr)return '';const P=g.yparts||[];for(let k=0;k<P.length;k++){if(!(num(P[k].amount)>0))return `اكتب مبلغ الدفعة السنوية ${arOrdF(k+1)}.`;if(!P[k].date)return `حدِّد تاريخ الدفعة السنوية ${arOrdF(k+1)}.`};const PL=genPlan();if(PL.rest<0)return g.yrIn===false?'المقدم أكبر من السعر.':'إجمالي المقدم والدفعات السنوية أكبر من السعر.';return ''}
 function gSplitSet(on){if(!E)return;if(on!==undefined)E.gen.split=on;const b=$('#layer .m-b'),y=b?b.scrollTop:0;const el=document.getElementById('g_split');if(el)el.innerHTML=gSplitHTML();genCalcUpd();if(b)b.scrollTop=y}
-function gP1Upd(){const g=E.gen,d=num(g.down),r=(g.dparts||[]).reduce((t,x)=>t+num(x.amount),0);const el=document.getElementById('g_p1');if(el)el.textContent=d?fmt(Math.max(0,d-r)):'—'}
-function gSplitErr(){const g=E.gen;if(!g.split)return '';const d=num(g.down),P=g.dparts||[];if(!d)return 'اكتب قيمة المقدم كاملة أولاً.';for(let k=0;k<P.length;k++){if(!(num(P[k].amount)>0))return `اكتب قيمة الجزء ${arOrd(k+2)} من المقدم.`;if(!P[k].date)return `حدِّد تاريخ الجزء ${arOrd(k+2)} من المقدم.`}if(P.reduce((t,x)=>t+num(x.amount),0)>d)return 'مجموع أجزاء المقدم أكبر من المقدم كله. راجع المبالغ.';return ''}
+function gP1Upd(){const g=E.gen;const el=document.getElementById('g_p1');if(el&&!g.p1Man&&document.activeElement!==el)el.value=fmtMoney(String(gP1(g)));const t=document.getElementById('g_p1t');if(t)t.innerHTML=gP1Line()}
+function gSplitErr(){const g=E.gen;if(!g.split)return '';const d=num(g.down),P=g.dparts||[];if(!d)return 'اكتب قيمة المقدم كاملة أولاً.';for(let k=0;k<P.length;k++){if(!(num(P[k].amount)>0))return `اكتب قيمة الجزء ${arOrd(k+2)} من المقدم.`;if(!P[k].date)return `حدِّد تاريخ الجزء ${arOrd(k+2)} من المقدم.`}{const t=gP1(g)+P.reduce((a,x)=>a+num(x.amount),0);if(t!==d)return `مجموع أجزاء المقدم (${fmt(t)}) لا يساوي المقدم (${fmt(d)}). راجع المبالغ.`}return ''}
 function genCalcHTML(){const P=genPlan();const evl={1:'شهر',2:'شهرين',3:'3 شهور',4:'4 شهور',6:'6 شهور',12:'سنة'}[P.ev]||P.ev+' شهور';
   if(!P.price)return `<div class="gc-warn">أدخل <b>السعر الإجمالي</b> في «المالك والتعاقد» أولاً لحساب الأقساط.</div>`;
   if(P.down>P.price)return `<div class="gc-warn">المقدم أكبر من السعر الإجمالي.</div>`;
   if(!P.n&&P.down!==P.price)return `<div class="gc-warn">اكتب عدد الأقساط.</div>`;
   const lastD=dDate(P.due(P.n-1));
-  const se=gSplitErr(),sp=E.gen.split&&!se,DP=E.gen.dparts||[],d2=DP.reduce((t,x)=>t+num(x.amount),0),ye=gYrErr();
+  const se=gSplitErr(),sp=E.gen.split&&!se,DP=E.gen.dparts||[],d2=P.down-gP1(E.gen),ye=gYrErr(),yIn=E.gen.yrIn!==false;
   return `${se&&E.gen.split?`<div class="gc-warn">${se}</div>`:''}${ye?`<div class="gc-warn">${ye}</div>`:''}${sp?`${P.down-d2>0?`<div class="gc-r"><span>المقدم — الجزء الأول <small>(يوم ${dDate(P.dd)})</small></span><b class="num">${fmt(P.down-d2)}</b></div>`:''}${DP.map((x,k)=>`<div class="gc-r"><span>المقدم — الجزء ${arOrd(k+(P.down-d2>0?2:1))} <small>(يوم ${dDate(x.date)})</small></span><b class="num">${fmt(num(x.amount))}</b></div>`).join('')}`:`<div class="gc-r"><span>المقدم ${P.down?`<small>(يوم ${dDate(P.dd)})</small>`:''}</span><b class="num">${fmt(P.down)}</b></div>`}
-   ${E.gen.yr&&!ye?(E.gen.yparts||[]).map((x,k)=>`<div class="gc-r"><span>الدفعة السنوية ${arOrdF(k+1)} <small>(يوم ${dDate(x.date)})</small></span><b class="num">${fmt(num(x.amount))}</b></div>`).join(''):''}<div class="gc-r t"><span>${E.gen.yr&&!ye?'الباقي بعد المقدم والدفعات السنوية':'الباقي بعد المقدم'}</span><b class="num">${fmt(P.rest)}</b></div>
+   ${E.gen.yr&&!ye?(E.gen.yparts||[]).map((x,k)=>`<div class="gc-r"><span>الدفعة السنوية ${arOrdF(k+1)} <small>(يوم ${dDate(x.date)})</small></span><b class="num">${fmt(num(x.amount))}</b></div>`).join(''):''}<div class="gc-r t"><span>${E.gen.yr&&!ye&&yIn?'الباقي بعد المقدم والدفعات السنوية':'الباقي بعد المقدم'}</span><b class="num">${fmt(P.rest)}</b></div>
    ${P.n?`<div class="gc-r"><span>يُقسَّم على ${cntG(P.n)}، قيمة كل قسط</span><b class="num">${fmt(P.per)}</b></div>
-   ${P.last!==P.per?`<div class="gc-s">القسط الأخير ${fmt(P.last)} لضبط الإجمالي</div>`:''}
-   ${(E.gen.split||(E.gen.yr&&E.gen.after==='yr'))&&E.gen.first&&E.gen.first<=P.ld?`<div class="gc-warn">${E.gen.yr&&E.gen.after==='yr'?'تاريخ أول قسط قبل أول دفعة سنوية':'تاريخ أول قسط قبل آخر جزء من المقدم'} (${dDate(P.ld)}). امسح «تاريخ أول قسط» لتبدأ الأقساط بعد المقدم تلقائياً.</div>`:''}<div class="gc-s">قسط كل ${evl} — أول قسط <b class="num">${dDate(P.first)}</b> وآخر قسط <b class="num">${lastD}</b></div>`:''}`}
+   ${P.last!==P.per?`<div class="gc-s">القسط الأخير ${fmt(P.last)} لضبط الإجمالي</div>`:''}${E.gen.yr&&!ye&&!yIn&&P.yrA?`<div class="gc-s">الإجمالي مع الدفعات السنوية <b class="num">${fmt(P.price+P.yrA)}</b> — أكثر من السعر بـ <b class="num">${fmt(P.yrA)}</b> جنيه.</div>`:''}
+   ${(E.gen.split||E.gen.yr)&&E.gen.first&&E.gen.first<=P.ld?`<div class="gc-warn">تاريخ أول قسط قبل ${({p1:'الجزء الأول من المقدم',down:E.gen.split?'آخر جزء من المقدم':'المقدم',yr:'أول دفعة سنوية',yrL:'آخر دفعة سنوية'})[gAfter(E.gen)]} (${dDate(P.ld)}). امسح «تاريخ أول قسط» لتبدأ الأقساط تلقائياً.</div>`:''}<div class="gc-s">قسط كل ${evl} — أول قسط <b class="num">${dDate(P.first)}</b> وآخر قسط <b class="num">${lastD}</b></div>`:''}`}
 function genCalcUpd(){const el=document.getElementById('g_calc');if(el&&E)el.innerHTML=genCalcHTML()}
 function genSchedule(force){
   if(E.gen.sync&&E.f.contract)E.gen.downDate=E.f.contract;
@@ -4144,7 +4189,7 @@ function genSchedule(force){
   /* الحفاظ على رقم كل قسط بنفس اسمه، فتبقى الدفعة المربوطة بقسط مربوطة به */
   const oldId={};for(const x of E.insts){const l=String(x.label||'').trim();if(x.id&&!(l in oldId))oldId[l]=x.id}
   const idFor=l=>oldId[l]||'i'+Math.random().toString(36).slice(2,9);
-  const out=[];if(down&&g.split){const DP=g.dparts||[],r=DP.reduce((t,x)=>t+num(x.amount),0);const z=down-r<=0;if(!z)out.push({id:idFor('مقدم 1'),label:'مقدم 1',due:g.downDate||'',amount:String(down-r),note:''});DP.forEach((x,k)=>{const l='مقدم '+(k+(z?1:2));out.push({id:idFor(l),label:l,due:x.date||'',amount:String(num(x.amount)),note:''})})}else if(down)out.push({id:idFor('مقدم'),label:'مقدم',due:g.downDate||'',amount:String(down),note:''});
+  const out=[];if(down&&g.split){const DP=g.dparts||[],p1=gP1(g);const z=p1<=0;if(!z)out.push({id:idFor('مقدم 1'),label:'مقدم 1',due:g.downDate||'',amount:String(p1),note:''});DP.forEach((x,k)=>{const l='مقدم '+(k+(z?1:2));out.push({id:idFor(l),label:l,due:x.date||'',amount:String(num(x.amount)),note:''})})}else if(down)out.push({id:idFor('مقدم'),label:'مقدم',due:g.downDate||'',amount:String(down),note:''});
   for(let i=0;i<n;i++){const l='قسط '+(i+1);out.push({id:idFor(l),label:l,due:P.due(i),amount:String(i===n-1?P.last:P.per),note:''})}
   if(g.yr){[...(g.yparts||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||'')).forEach((x,k)=>{const l='دفعة سنوية '+(k+1);out.push({id:idFor(l),label:l,due:x.date||'',amount:String(num(x.amount)),note:''})})
     const dn=out.filter(x=>/^مقدم/.test(x.label)),rs=out.filter(x=>!/^مقدم/.test(x.label)).sort((a,b)=>(a.due||'').localeCompare(b.due||''));out.length=0;out.push(...dn,...rs)}
@@ -4644,6 +4689,7 @@ document.addEventListener('click',async e=>{
   const mtm=t.closest('[data-mtmode]');if(mtm&&E){mtMode(mtm.dataset.mtmode);return}
    const gyd=t.closest('[data-gy-del]');if(gyd&&E){E.gen.yparts.splice(+gyd.dataset.gyDel,1);gSplitSet();return}
    const gaf=t.closest('[data-gafter]');if(gaf&&E){E.gen.after=gaf.dataset.gafter;gSplitSet();return}
+   const gyi=t.closest('[data-gyin]');if(gyi&&E){E.gen.yrIn=gyi.dataset.gyin==='1';gSplitSet();return}
    const gpd=t.closest('[data-gp-del]');if(gpd&&E){E.gen.dparts.splice(+gpd.dataset.gpDel,1);gSplitSet();return}
    const dmt=t.closest('[data-del-mt]');if(dmt&&E){const b=$('#layer .m-b'),y=b?b.scrollTop:0;E.maint.splice(Number(dmt.dataset.delMt),1);E.maint.forEach((x,i)=>{if(/^وديعة صيانة \d+$/.test(x.label||''))x.label='وديعة صيانة '+(i+1)});$('#e_mtrows').innerHTML=mtRowsHTML();$('#e_mtsum').innerHTML=mtSumHTML();if(b)b.scrollTop=y;return}
    const di=t.closest('[data-del-inst]');if(di&&E){E.insts.splice(Number(di.dataset.delInst),1);$('#e_rows').innerHTML=instRowsHTML();$('#e_sum').innerHTML=editorSumHTML();return}
@@ -4792,20 +4838,21 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='ex_q'&&EXM){EX
     if(!d.length){if(h.value){h.value='';h.dispatchEvent(new Event('input',{bubbles:true}))}return}
     if(d.length===8){const y=+d.slice(0,4),m=+d.slice(4,6),dd=+d.slice(6,8);const dt=new Date(y,m-1,dd);if(y>1990&&y<2100&&dt.getMonth()===m-1&&dt.getDate()===dd){const v=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);if(h.value!==v){h.value=v;h.dispatchEvent(new Event('input',{bubbles:true}))}}else t.classList.add('bad')}return}
   if(t.type==='date'&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('dpk')){const v=t.parentNode.querySelector('.dtx');if(v&&document.activeElement!==v)v.value=t.value?dDate(t.value):''}
-  if(t.dataset.f==='plot'&&S.view==='home'&&ND()&&document.querySelector('.nd')){const N=ndSt0();N.fp=t.value;S.f.plot='';renderResults();return}
+  if(t.dataset.f==='plot'&&S.view==='home'&&ND()&&document.querySelector('.nd')){const N=ndSt0();N.fp=t.value;S.f.plot='';smoothRender();return}
   if(t.dataset.f!==undefined){S.f[t.dataset.f]=t.value;ufTgSync();clearTimeout(qTimer);qTimer=setTimeout(t.tagName==='SELECT'?smoothRender:renderResults,t.type==='search'?150:0)}
   else if(t.dataset.pf!==undefined){S.pf[t.dataset.pf]=t.value;clearTimeout(qTimer);qTimer=setTimeout(t.tagName==='SELECT'?smoothRender:renderResults,t.type==='search'?150:0)}
   else if(t.dataset.w&&W){W[t.dataset.w]=t.value;
     if(t.dataset.w==='q'){clearTimeout(qTimer);qTimer=setTimeout(()=>{const l=$('#w_list');if(l)l.innerHTML=wListHTML();else renderPay()},150)}
     else{if(t.dataset.w==='amount'){W.amount=String(num(t.value)||'');const n=num(t.value);if(n){const f=fmt(n);if(t.value!==f){t.value=f;try{t.setSelectionRange(f.length,f.length)}catch(x){}}}}updateReceipt()}}
   else if(t.dataset.e&&E){E.f[t.dataset.e]=t.value;if(t.dataset.e==='contract'&&E.gen.sync){E.gen.downDate=t.value;const dd=document.getElementById('g_downDate');if(dd){dd.value=t.value;const v=dd.parentNode.querySelector('.dtx');if(v)v.value=t.value?dDate(t.value):''}genCalcUpd()}if(t.dataset.e==='price'){$('#e_sum').innerHTML=editorSumHTML();genCalcUpd()}}
-  else if(t.dataset.g&&E){E.gen[t.dataset.g]=t.value;genCalcUpd()}
+  else if(t.dataset.g&&E){E.gen[t.dataset.g]=t.value;if(t.dataset.g==='down')gP1Upd();genCalcUpd()}
   else if(t.dataset.gf){if(t.type!=='checkbox')G[t.dataset.gf]=t.value}
   else if(t.dataset.af){A[t.dataset.af]=t.value}
   else if(t.dataset.tf){T[t.dataset.tf]=t.value}
   else if(t.dataset.em&&E){const [i,k]=t.dataset.em.split(':');if(E.maint[i])E.maint[i][k]=t.value;if(k==='amount'){const sm=$('#e_mtsum');if(sm)sm.innerHTML=mtSumHTML()}}
    else if(t.dataset.gy&&E){const [k,f]=t.dataset.gy.split(':');E.gen.yparts[+k][f]=t.value;genCalcUpd()}
    else if(t.dataset.gp&&E){const [k,f]=t.dataset.gp.split(':');E.gen.dparts[+k][f]=t.value;gP1Upd();genCalcUpd()}
+   else if(t.dataset.gp1&&E){E.gen.p1=t.value;E.gen.p1Man=t.value.trim()!=='';gP1Upd();genCalcUpd()}
    else if(t.dataset.mg&&E){E.mgen[t.dataset.mg]=t.value;mtGen()}
    else if(t.dataset.ei&&E){const [i,k]=t.dataset.ei.split(':');E.insts[i][k]=t.value;if(k==='amount'&&E.dTot&&/^مقدم/.test(E.insts[i].label||'')&&E.insts[i].id!==E.dSplit){const j=E.insts.findIndex(x=>x.id===E.dSplit);if(j>=0){const v=Math.max(0,E.dTot-E.insts.filter(x=>/^مقدم/.test(x.label||'')&&x.id!==E.dSplit).reduce((t,x)=>t+num(x.amount),0));E.insts[j].amount=String(v);const a=document.getElementById('ei_a_'+j);if(a)a.value=fmtMoney(String(v))}}if(k==='amount')$('#e_sum').innerHTML=editorSumHTML()}
 });
