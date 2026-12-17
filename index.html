@@ -1888,6 +1888,8 @@ html[data-theme=dark] .nd,html[data-theme=dark] .top{--nd-tx:#F4F7FC;--nd-mu:#D3
 .nd-l{display:none}.nd-l.on{display:block;flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;position:relative;z-index:1}
 .nd-l .hr{background:transparent!important;border-color:var(--nd-ln)!important;position:relative}
 .nd-l .hr.pg,.nd-l .hr[hidden]{display:none!important}
+.nd-gh{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 14px;line-height:1.4;background:var(--nd-soft);border-bottom:1px solid var(--nd-ln);font:600 12px 'Readex Pro','IBM Plex Sans Arabic';color:var(--nd-mu)}
+.nd-gh b{font:800 13.5px Cairo;color:var(--nd-tx)}
 .nd-l .hr-go{cursor:pointer}.nd-l .hr-bar{display:none!important}
 .nd-l .hr-bell{position:static!important;opacity:1!important;align-self:center;flex:none;margin-inline-start:2px;margin-inline-end:8px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--nd-mu)!important;border:1px solid var(--nd-ln)!important;background:var(--nd-card)!important}
 .nd-l .hr-bell svg{width:16px;height:16px}.nd-l .hr-bell:hover{border-color:currentColor!important}
@@ -2817,7 +2819,7 @@ function ndHTML(o){const {D,lateL,nearL,sold,us}=o;const N=ndSt0();S._ndSold=sol
   const strip=`<div class="hs"><span>المبيعات <b class="num">${fmt(D.price)}</b></span><span>المحصَّل <b class="num" style="color:var(--ok)">${fmt(D.paid)}</b></span><span>المتبقي <b class="num">${fmt(D.rem)}</b></span><span class="hs-p">نسبة التحصيل <i class="bar ok"><i style="width:${P}%"></i></i><b class="num">${P}%</b></span>${(()=>{const L=(typeof sold!=="undefined"?sold:[]);const mT=L.reduce((t,u)=>t+((S.C[u.id]||{}).mTotal||0),0),mP=L.reduce((t,u)=>t+((S.C[u.id]||{}).mPaid||0),0);return mT>0||mP>0?`<span class="hs-m">وديعة الصيانة المحصّلة <b class="hm">${fmt(mP)}</b></span>`:""})()}</div>`;
   const tabs=TB.map(k=>`<button type="button" class="nd-tab${k===N.tab?' on':''}${G[k].l.length?'':' off'}" data-k="${k}" role="tab" aria-selected="${k===N.tab}"><span>${G[k].t}</span><b class="num">${fmt(G[k].amt)}</b><small>${G[k].sub}</small>${S.isAdmin&&G[k].l.length?`<span class="nd-tbell" role="button" data-nudge="${k}:*" title="أرسل ملخص هذا القسم للفريق" aria-label="أرسل ملخص هذا القسم للفريق">${ndMeg}</span>`:''}</button>`).join('');
   const emsg={late:'لا يوجد متأخرون',due:'لا توجد أقساط مستحقة هذا الشهر',next:'لا توجد أقساط في '+NXM,near:'لا يوجد من قارب على السداد'};
-  const lists=TB.map(k=>`<div class="nd-l${k===N.tab?' on':''}" data-k="${k}">${G[k].l.length?G[k].l.map((u,i)=>hRow(k,u).replace('class="hr-go" data-unit=','class="hr-go" data-ndu=').replace('<div class="hr">',`<div class="hr" data-u="${u.id}" data-p="${esc(u.plot||'بدون قطعة')}">`)).join(''):`<div class="nd-empty">${emsg[k]}</div>`}</div>`).join('');
+  const lists=TB.map(k=>`<div class="nd-l${k===N.tab?' on':''}" data-k="${k}">${G[k].l.length?G[k].l.map((u,i)=>hRow(k,u).replace('class="hr-go" data-unit=','class="hr-go" data-ndu=').replace('<div class="hr">',`<div class="hr" data-u="${u.id}" data-p="${esc(u.plot||'بدون قطعة')}"${k==='next'?(()=>{const L=nextIn(S.C[u.id],nk);return L.length?` data-d="${L[0].due}" data-a="${L.reduce((t,x)=>t+x.rem,0)}"`:''})():''}>`)).join(''):`<div class="nd-empty">${emsg[k]}</div>`}</div>`).join('');
   /* القطع */
   const byPlot={};for(const u of us){const k=u.plot||'بدون قطعة';const b=byPlot[k]||(byPlot[k]={n:0,price:0,paid:0,od:0});b.n++;const c=S.C[u.id];if(c.sold){b.price+=c.base;b.paid+=c.paid;b.od+=c.overdueAmt}}
   const PL=Object.entries(byPlot).sort((a,b)=>b[1].n-a[1].n);
@@ -2876,6 +2878,9 @@ function ndMount(){const root=document.querySelector('.nd');if(!root)return;cons
   const cur=()=>root.querySelector('.nd-l.on');
   const rows=()=>{const l=cur();return l?[...l.querySelectorAll('.hr')].filter(r=>!r.hidden&&!r.classList.contains('pg')):[]};
   const PG=10;
+  /* 16 ديسمبر — شكل و: «القادم» متقسم حسب اليوم، وفوق كل يوم عدده ومبلغه */
+  function ndGroups(l){if(l.dataset.k!=='next')return;l.querySelectorAll('.nd-gh').forEach(h=>h.remove());const all=[...l.querySelectorAll('.hr')].filter(r=>!r.hidden&&r.dataset.d);const G=new Map();for(const r of all){const d=r.dataset.d;if(!G.has(d))G.set(d,{n:0,a:0,first:null});const g=G.get(d);g.n++;g.a+=+r.dataset.a||0;if(!g.first&&!r.classList.contains('pg'))g.first=r}
+    for(const [d,g] of G){if(!g.first)continue;const h=document.createElement('div');h.className='nd-gh';h.innerHTML=`<span>${+d.slice(8,10)} ${MONTHS[+d.slice(5,7)-1]} • ${cliN(g.n)}</span><b class="num">${fmt(g.a)}</b>`;g.first.before(h)}}
   /* 12 ديسمبر: أرقام الخانات الأربع تتبع القطعة المختارة */
   function tabSync(){const nk=S._ndNk,NX=S._ndNX;root.querySelectorAll('.nd-l').forEach(l=>{const k=l.dataset.k;const tab=root.querySelector(`.nd-tab[data-k=${k}]`);if(!tab)return;const cs=[...l.querySelectorAll('.hr')].filter(r=>!r.hidden).map(r=>S.C[r.dataset.u]).filter(Boolean);let a=0,sub;
       if(k==='late'){a=cs.reduce((t,c)=>t+c.overdueAmt,0);sub=cliN(cs.length)}
@@ -2885,7 +2890,7 @@ function ndMount(){const root=document.querySelector('.nd');if(!root)return;cons
       const b=tab.querySelector('b'),sm=tab.querySelector('small'),at=fmt(a);if(b&&b.textContent!==at)b.textContent=at;if(sm&&sm.textContent!==sub)sm.textContent=sub;tab.classList.toggle('off',!cs.length)})}
   /* 15 ديسمبر: شريط المبيعات والمحصّل والمتبقي بيتحسب على القطعة المختارة كمان */
     function stripSync(){const st=document.querySelector('#main .hs')||root.querySelector('.hs');if(!st)return;const us=(S._ndSold||[]).filter(u=>!N.fp||(u.plot||'بدون قطعة')===N.fp);let pr=0,pd=0,rm=0;for(const u of us){const c=S.C[u.id];if(!c)continue;pr+=c.base;pd+=c.paid;rm+=Math.max(0,c.remaining)}const P=pr>0?Math.round(Math.min(1,pd/pr)*100):0;const b=st.querySelectorAll('b.num');if(b.length<4)return;b[0].textContent=fmt(pr);b[1].textContent=fmt(pd);b[2].textContent=fmt(rm);b[3].textContent=P+'%';{const hm=st.querySelector('.hm');if(hm){let mp=0;for(const u of us)mp+=((S.C[u.id]||{}).mPaid||0);hm.textContent=fmt(mp)}}const bi=st.querySelector('.hs-p .bar i');if(bi)bi.style.width=P+'%'}
-    function applyF(){stripSync();root.querySelectorAll('.nd-l').forEach(l=>{const k=l.dataset.k;let i=0;const lim=N.pg[k]||PG;l.querySelectorAll('.hr').forEach(r=>{r.hidden=!!N.fp&&r.dataset.p!==N.fp;r.classList.remove('pg');if(!r.hidden){if(i>=lim)r.classList.add('pg');r.style.setProperty('--i',i%PG);i++}});
+    function applyF(){stripSync();root.querySelectorAll('.nd-l').forEach(l=>{const k=l.dataset.k;let i=0;const lim=N.pg[k]||PG;l.querySelectorAll('.hr').forEach(r=>{r.hidden=!!N.fp&&r.dataset.p!==N.fp;r.classList.remove('pg');if(!r.hidden){if(i>=lim)r.classList.add('pg');r.style.setProperty('--i',i%PG);i++}});ndGroups(l);
       /* 13 ديسمبر: لو القطعة المختارة مفيهاش عملاء في الخانة دي — رسالة واضحة بعرض القائمة */let fe=l.querySelector('.nd-fe');const hasRows=l.querySelector('.hr');if(hasRows&&!i&&N.fp){if(!fe){fe=document.createElement('div');fe.className='nd-empty nd-fe';l.appendChild(fe)}fe.innerHTML=`<span>لا يوجد عملاء من ${N.fp==='بدون قطعة'?'الوحدات بدون قطعة':'قطعة '+esc(N.fp)} في خانة «${ndNM[k]}».</span><button type="button" class="nd-lnk" data-ndpclr="1">عرض كل القطع</button>`}else if(fe)fe.remove()});
     {const sel=document.getElementById('f_plot');if(sel&&[...sel.options].some(o=>o.value===N.fp))sel.value=N.fp}tabSync();lft()}
   function lft(){const l=cur();if(!l)return;let f=l.querySelector('.nd-lft');const all=[...l.querySelectorAll('.hr')].filter(r=>!r.hidden),sh=all.filter(r=>!r.classList.contains('pg')).length,rest=all.length-sh,k=l.dataset.k;
@@ -2894,15 +2899,15 @@ function ndMount(){const root=document.querySelector('.nd');if(!root)return;cons
     f.innerHTML=`<span>يُعرض ${sh} من ${all.length}${k==='late'?' • الأقدم تأخيرًا أولاً':''}</span>${rest?`<button type="button" class="nd-lnk" data-ndmore="1">عرض ${Math.min(PG,rest)} آخرين</button>`:''}<button type="button" class="nd-lnk" ${gs}>الكل في صفحة الوحدات ‹</button>`}
   function kc(k){return getComputedStyle(root.querySelector(`.nd-tab[data-k=${k}]`)).getPropertyValue('--c')}
   function placeInd(){const r=rows()[N.si||0];if(!r){ind.style.opacity=0;return}ind.style.opacity=1;const br=body.getBoundingClientRect(),rr=r.getBoundingClientRect();const z=ZF();ind.style.top=((rr.top-br.top)/z)+'px';ind.style.height=(rr.height/z)+'px';ind.style.setProperty('--kc',kc(cur().dataset.k))}
-  function tsum(){const t=root.querySelector('.nd-tsum');const l=cur();if(!t||!l)return;t.hidden=true;body.classList.remove('ts');const rs=rows();if(!rs.length||l.scrollHeight>l.clientHeight+2||l.querySelector('.hr.pg'))return;const k=l.dataset.k;
+  /* 16 ديسمبر: الملخص يظهر بس لو كل الأسماء ظاهرة معاه (كان بيقصّ آخر اسم) */function tsum(){const t=root.querySelector('.nd-tsum');const l=cur();if(!t||!l)return;t.hidden=true;body.classList.remove('ts');const rs=rows();const lb=()=>{const r=rs[rs.length-1];return r?r.offsetTop+r.offsetHeight:0};if(!rs.length||l.dataset.k==='next'||lb()>l.clientHeight+2||l.querySelector('.hr.pg'))return;const k=l.dataset.k;
     const us=rs.map(r=>S.C[r.dataset.u]).filter(Boolean);let amt=0,third;
     if(k==='late'){amt=us.reduce((a,c)=>a+c.overdueAmt,0);const mx=Math.max(0,...rs.map(r=>{const c=S.C[r.dataset.u];return c&&c.oldest?days(c.oldest,TODAY):0}));third=['أقدم تأخير',daysTxt(mx)]}
     else if(k==='due'){amt=us.reduce((a,c)=>a+c.dueAmt,0);const ds=us.flatMap(c=>c.insts.filter(x=>x.rem>0&&x.status==='مستحق هذا الشهر').map(x=>x.due)).sort();third=['أقرب موعد',dDate(ds[0])]}
-    else if(k==='next'){const xs=us.map(c=>nextInst(c)).filter(Boolean);amt=xs.reduce((a,x)=>a+x.rem,0);third=['أقرب موعد',dDate(xs.map(x=>x.due).sort()[0])]}
+    else if(k==='next'){const xs=us.flatMap(c=>S._ndNk?nextIn(c,S._ndNk):[nextInst(c)].filter(Boolean));amt=xs.reduce((a,x)=>a+x.rem,0);third=['أقرب موعد',dDate(xs.map(x=>x.due).sort()[0])]}
     else{amt=us.reduce((a,c)=>a+Math.max(0,c.remaining),0);third=['أعلى نسبة سداد',Math.max(0,...us.map(c=>Math.round(c.pct*100)))+'%']}
     const gs=HSEC[k]&&HSEC[k].go?`data-goto-status="${HSEC[k].go}"`:k==='near'?'data-goto-status="قرب"':'data-view="units"';
     t.innerHTML=`<h5>ملخص ${ndNM[k]}${N.fp?' • '+(N.fp==='بدون قطعة'?N.fp:'قطعة '+esc(N.fp)):''}</h5><div class="t3"><div><small>الإجمالي</small><b class="num">${fmt(amt)}</b></div><div><small>العملاء</small><b class="num">${rs.length}</b></div><div><small>${third[0]}</small><b class="num">${third[1]}</b></div></div><button type="button" class="nd-lnk" ${gs}>فتح ${ndNM[k]} في صفحة الوحدات ‹</button>`;
-    t.hidden=false;body.classList.add('ts');if(t.getBoundingClientRect().bottom>body.getBoundingClientRect().bottom+1){t.hidden=true;body.classList.remove('ts')}}
+    t.hidden=false;body.classList.add('ts');if(lb()>l.clientHeight+1||t.getBoundingClientRect().bottom>body.getBoundingClientRect().bottom+1){t.hidden=true;body.classList.remove('ts')}}
   function paint(dir){const rs=rows();const l=cur();const k=l?l.dataset.k:N.tab;
     root.querySelector('.nd-md').classList.toggle('emp',!rs.length);
     if(!rs.length){pane.innerHTML='';placeInd();tsum();return}
@@ -2911,7 +2916,8 @@ function ndMount(){const root=document.querySelector('.nd');if(!root)return;cons
     pane.innerHTML=`<div class="nd-ps"><div class="nd-pnav"><button type="button" data-ndnv="-1"><svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M6 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>السابق</button><span>${si+1} من ${rs.length}</span><button type="button" data-ndnv="1">التالي<svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M10 4L6 8l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div><div class="nd-pi${dir?' sw':''}" style="--d:${dir||1}">${ndPaneHTML(N.sel[k],k)}</div></div>`;
     if(st)pane.querySelector('.nd-ps').scrollTop=st;
     const r=rs[si];const lr=l.getBoundingClientRect(),br=r.getBoundingClientRect();if(dir&&(br.top<lr.top||br.bottom>lr.bottom-56))l.scrollTo({top:l.scrollTop+(br.top-lr.top)-lr.height/3,behavior:RMq()?'auto':'smooth'});
-    const t0=performance.now();(function q(){placeInd();if(performance.now()-t0<500)requestAnimationFrame(q)})();tsum()}
+    tsum();{const r2=rs[si],l2=cur();if(r2&&l2){const top=r2.offsetTop,bot=top+r2.offsetHeight;if(top<l2.scrollTop||bot>l2.scrollTop+l2.clientHeight)l2.scrollTo({top:Math.max(0,top-l2.clientHeight/3),behavior:dir&&!RMq()?'smooth':'auto'})}}
+    const t0=performance.now();(function q(){placeInd();if(performance.now()-t0<500)requestAnimationFrame(q)})()}
   function setTab(k){const old=cur();if(!old||old.dataset.k===k)return;const TB=['late','due','next','near'];const dir=TB.indexOf(k)>TB.indexOf(old.dataset.k)?1:-1;N.tab=k;
     root.querySelectorAll('.nd-tab').forEach(t=>{const o=t.dataset.k===k;t.classList.toggle('on',o);t.setAttribute('aria-selected',o)});
     root.querySelectorAll('.nd-l').forEach(l=>l.classList.toggle('on',l.dataset.k===k));const nl=cur();nl.style.setProperty('--d',dir);nl.classList.remove('in');void nl.offsetWidth;nl.classList.add('in');lft();paint(dir)}
@@ -3157,7 +3163,7 @@ function isYrI(x){return /سنوية/.test(String(x&&(x.label||x.l)||''))}
 function isDnI(x){return /مقدم/.test(String(x&&(x.label||x.l)||''))}
 function yrN(n){return n===1?'دفعة سنوية واحدة':n===2?'دفعتان سنويتان':(n>=3&&n<=10)||n===0?n+' دفعات سنوية':n+' دفعة سنوية'}
 function yrG(n){return n===1?'دفعة سنوية واحدة':n===2?'دفعتين سنويتين':(n>=3&&n<=10)||n===0?n+' دفعات سنوية':n+' دفعة سنوية'}
-function boxMix(L){const n=L.filter(x=>!isDnI(x)&&!isYrI(x)&&!isOtI(x)).length,o=L.length-n;return n&&o?cntN(n)+' و'+payN(o):n?cntN(n):payN(o)}
+function boxMix(L){return schMix(L)}
 function schMix(L){const m=L.some(isMtI),o=L.filter(isOtI).length,n=L.filter(x=>!isMtI(x)&&!isDnI(x)&&!isYrI(x)&&!isOtI(x)).length,y=L.filter(x=>!isMtI(x)&&isYrI(x)).length,d=L.some(x=>!isMtI(x)&&isDnI(x));const a=[];if(n)a.push(cntN(n));if(y)a.push(yrN(y));if(o)a.push(payN(o));if(d)a.push('باقي المقدم');if(m)a.push('وديعة الصيانة');return a.length>1?a.slice(0,-1).join('، ')+' و'+a[a.length-1]:(a[0]||'')}
 function cntG(n){return n===1?'قسط واحد':n===2?'قسطين':(n>=3&&n<=10)||n===0?n+' أقساط':n+' قسطًا'}
 function payG(n){return n===1?'دفعة واحدة':n===2?'دفعتين':(n>=3&&n<=10)||n===0?n+' دفعات':n+' دفعة'}
