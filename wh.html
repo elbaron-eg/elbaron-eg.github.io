@@ -3111,6 +3111,7 @@ function mvEditSheet(m){const E=W.me;const it=D().items[m.i];const B=bldNames(),
   ${!lock&&m.pl2?`<label>العمارة الثانية<select class="fld1" id="mepl2">${opt(B,E.pl2)}</select></label><label>كمية العمارة الثانية<input class="fld1" id="meq2" value="${E.q2}" inputmode="decimal"></label><label>بند العمارة الثانية<select class="fld1" id="mebd2"><option value="">نفس البند</option>${opt(BANDS,E.bd2)}</select></label>`:''}
   ${hasWho?`<label>${m.t==='eqOut'?'المستلم':'الشخص المستلم'} <small>اختياري</small><input class="fld1" id="mewho" value="${esc(E.who||'')}"></label>`:''}
   ${isBuy?`<label>المورد <small>اختياري</small><input class="fld1" id="mesup" value="${esc(E.sup||'')}"></label><label>رقم الفاتورة <small>اختياري</small><input class="fld1" id="meinv" value="${esc(E.inv||'')}"></label>`:''}
+  ${isBuy&&canPrice()?`<label>سعر الوحدة <small>بالجنيه، اختياري</small><input class="fld1" id="mepr" value="${esc(E.price||'')}" inputmode="decimal"></label>`:''}
   <label>التاريخ<input class="fld1" id="med" type="date" value="${E.d}" max="${today()}"></label>
   <label>ملاحظة<input class="fld1" id="men" value="${esc(E.note||'')}"></label>
   ${E.keep&&E.keep.length?`<div class="phb"><div class="lbl2">الصور الحالية</div>${phView({ph:E.keep})}<div class="chips">${E.keep.map((id,i)=>ch(false,'mekp:'+id,'إزالة الصورة '+(i+1),'x')).join('')}</div></div>`:''}
@@ -3119,7 +3120,7 @@ function mvEditSheet(m){const E=W.me;const it=D().items[m.i];const B=bldNames(),
 function keepSheets(){const g=id=>document.getElementById(id);if(W.rej&&g('rjt'))W.rej.t=g('rjt').value;if(W.oa){if(g('oaq'))W.oa.q=g('oaq').value;if(g('oan'))W.oa.note=g('oan').value;if(g('oad')&&g('oad').value)W.oa.d=g('oad').value;if(g('oaw'))W.oa.wt=g('oaw').value}if(W.amin){if(g('aost'))W.amin.osT=g('aost').value;if(g('aq'))W.amin.q=g('aq').value;if(g('an'))W.amin.note=g('an').value;if(g('amd')&&g('amd').value)W.amin.d=g('amd').value;if(W.amin.nw){if(g('anwn'))W.amin.nw.n=g('anwn').value;if(g('anwu'))W.amin.nw.unit=g('anwu').value}}if(W.mn){if(g('mnq'))W.mn.q=g('mnq').value;if(g('mnp'))W.mn.osT=g('mnp').value;if(g('mnn'))W.mn.note=g('mnn').value;if(g('mnd')&&g('mnd').value)W.mn.d=g('mnd').value;if(g('mnr'))W.mn.due=g('mnr').value}if(W.dm){if(g('dmq'))W.dm.q=g('dmq').value;if(g('dmn'))W.dm.note=g('dmn').value;if(g('dmd')&&g('dmd').value)W.dm.d=g('dmd').value}if(W.scr){if(g('scq'))W.scr.q=g('scq').value;if(g('scp'))W.scr.price=g('scp').value;if(g('scn'))W.scr.note=g('scn').value;if(g('scd')&&g('scd').value)W.scr.d=g('scd').value;if(g('scw'))W.scr.wt=g('scw').value}if(g('rrep'))W.rrep=g('rrep').value;const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x};
   if(W.ie){if(g('ien'))W.ie.n=g('ien').value;if(g('iec'))W.ie.ocT=g('iec').value;if(g('ieu'))W.ie.unit=g('ieu').value;if(g('iem'))W.ie.min=g('iem').value;if(g('ieo'))W.ie.of=g('ieo').value}
   if(W.adj){if(g('ajg'))W.adj.g=g('ajg').value;if(g('ajf'))W.adj.f=g('ajf').value;if(g('ajn'))W.adj.n=g('ajn').value;if(g('ajr'))W.adj.r=g('ajr').value;if(g('ajd')&&g('ajd').value)W.adj.d=g('ajd').value}
-  if(W.me){const E=W.me;if(g('meq'))E.q=g('meq').value;if(g('meq2'))E.q2=g('meq2').value;if(g('mepl'))E.pl=g('mepl').value;if(g('mepl2'))E.pl2=g('mepl2').value;if(g('mebd'))E.bd=g('mebd').value;if(g('mebd2'))E.bd2=g('mebd2').value;if(g('mewho'))E.who=g('mewho').value;if(g('med'))E.d=g('med').value;if(g('men'))E.note=g('men').value;if(g('mesup'))E.sup=g('mesup').value;if(g('meinv'))E.inv=g('meinv').value}}
+  if(W.me){const E=W.me;if(g('meq'))E.q=g('meq').value;if(g('meq2'))E.q2=g('meq2').value;if(g('mepl'))E.pl=g('mepl').value;if(g('mepl2'))E.pl2=g('mepl2').value;if(g('mebd'))E.bd=g('mebd').value;if(g('mebd2'))E.bd2=g('mebd2').value;if(g('mewho'))E.who=g('mewho').value;if(g('med'))E.d=g('med').value;if(g('men'))E.note=g('men').value;if(g('mesup'))E.sup=g('mesup').value;if(g('meinv'))E.inv=g('meinv').value;if(g('mepr'))E.price=g('mepr').value}}
 async function saveItem(){const id=W.id,E=W.ie;const n=(E.n||'').trim();if(n.length<2){toast('اكتب اسم الصنف.',true);return}
   const cat=E.oc?(E.ocT||'').trim():E.cat;if(!cat){toast('اختر القسم.',true);return}
   if(Object.entries(D().items).some(([k,x])=>k!==id&&x.n===n)){toast('يوجد صنف آخر بنفس الاسم.',true);return}
@@ -3131,19 +3132,20 @@ async function saveAdj(){const id=W.id,A=W.adj,s=st(id);const num=v=>{const x=pa
   if(g==null||f==null||n==null||g<0||f<0||n<0){toast('اكتب أرقاماً صحيحة (صفر أو أكثر).',true);return}if(!(A.r||'').trim()){toast('اكتب سبب التعديل.',true);return}
   if(!dtOk(A.d)){toast('التاريخ لا يمكن أن يكون بعد اليوم.',true);return}const m={t:'adj',d:A.d||today(),i:id,dg:r3(g-s.good),df:r3(f-s.df),dn:r3(n-s.dn),q:0,note:(A.r||'').trim(),...(A.inv?{invFix:A.inv}:{})};if(!m.dg&&!m.df&&!m.dn){toast('لم يتغير شيء.');W.adj=null;render();return}
   try{await commitMoves([m],S2=>applyMv(S2,m,1));W.adj=null;if(!W.mgr&&W.lastPend){await sendOwner(W.lastPend);toast('أُرسل تعديل الرصيد لصاحب الحساب. لن يتغير الرصيد قبل موافقته.')}else toast('تم تعديل الرصيد.');render()}catch(e){toast('تعذّر تعديل الرصيد. حاول مرة أخرى.',true)}}
+const prTxt=v=>{let t=String(v??'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[\s٬]/g,'').replace(/٫/g,'.');if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');else t=t.replace(',','.');return t};
 async function saveMvEdit(){const m=W.byId[W.mvs],E=W.me;if(!m||W.busy)return;const lock=mvLocked(m);const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?null:x};
   if(!/^\d{4}-\d{2}-\d{2}$/.test(E.d||'')||E.d>today()){toast('التاريخ غير صحيح.',true);return}
   let nm;if(lock){nm={...m,d:E.d,note:(E.note||'').trim()}}else{
     const q=num(E.q),q2=m.pl2?num(E.q2):0;if(!(q>0)||(m.pl2&&!(q2>=0&&q2<=q))){toast('الكمية غير صحيحة.',true);return}
     nm={...m,q,d:E.d,note:(E.note||'').trim()};if(E.pl)nm.pl=E.pl;if(m.t==='out'){nm.bd=E.bd||'';if(m.pl2){nm.pl2=E.pl2;nm.q2=q2;nm.bd2=E.bd2||''}}
     if(['eqOut','loan','out'].includes(m.t)){const w=(E.who||'').trim();if(w)nm.who=w;else delete nm.who;if(m.t==='loan'&&w&&!nm.wk&&!nm.pp)nm.wk=1}
-    if(m.t==='buy'){nm.sup=(E.sup||'').trim();nm.inv=(E.inv||'').trim()}}
+    if(m.t==='buy'){nm.sup=(E.sup||'').trim();nm.inv=(E.inv||'').trim();if(canPrice()){const ps=prTxt(E.price);if(ps===''){delete nm.price}else{const p=parseFloat(ps);if(!(p>0)){toast('سعر الوحدة غير صحيح.',true);return}nm.price=p}}}}
   if(nm.d!==m.d)nm.k=nm.d+'-e'+Date.now().toString(36);
   const fl=phDocs(E,m.v||'v'+Date.now().toString(36));const ids=[...(E.keep||[]),...fl.map(f=>f[0])];W.busy=true;
   try{const sd=(await getDoc(fdoc(FS,'whStock/main'))).data()||{};const S2=JSON.parse(JSON.stringify(sd.s||{}));if(!lock){applyMv(S2,m,-1);applyMv(S2,nm,1);if(!stockOk(S2[m.i]))throw new Error('neg')}
     const o={...nm,ed:Date.now(),edBy:W.user.uid};delete o.id;if(ids.length)o.ph=ids;else delete o.ph;for(const x in o)if(o[x]==null||o[x]==='')delete o[x];
     const b=writeBatch(FS);for(const [fid,fo] of fl)b.set(fdoc(FS,'whFiles/'+fid),fo);b.set(fdoc(FS,'whMoves/'+m.id),o);if(!lock)b.set(fdoc(FS,'whStock/main'),{...sd,s:S2,at:Date.now(),by:W.user.uid});await b.commit();
-    if(!lock)D().stock=S2;const n2={id:m.id,...o};W.byId[m.id]=n2;for(const k in W.mv)if(W.mv[k])W.mv[k]=W.mv[k].map(x=>x.id===m.id?n2:x);W.recent=null;W.all=null;W.full=null;W.me=null;logAct('edit','تعديل حركة: '+logMvs([n2])+(nm.d!==m.d?' · التاريخ من '+m.d+' إلى '+nm.d:'')+(!lock&&nm.q!==m.q?' · الكمية من '+nf(m.q)+' إلى '+nf(nm.q):''),m.i);toast(lock?'تم حفظ التعديل.':'تم تعديل الحركة وتحديث الرصيد.')}
+    if(!lock)D().stock=S2;const n2={id:m.id,...o};W.byId[m.id]=n2;for(const k in W.mv)if(W.mv[k])W.mv[k]=W.mv[k].map(x=>x.id===m.id?n2:x);W.recent=null;W.all=null;W.full=null;W.me=null;logAct('edit','تعديل حركة: '+logMvs([n2])+(nm.d!==m.d?' · التاريخ من '+m.d+' إلى '+nm.d:'')+(!lock&&nm.q!==m.q?' · الكمية من '+nf(m.q)+' إلى '+nf(nm.q):'')+(m.t==='buy'&&(nm.price||0)!==(m.price||0)?' · سعر الوحدة من '+(m.price?nf(m.price):'بدون')+' إلى '+(nm.price?nf(nm.price):'بدون'):''),m.i);toast(lock?'تم حفظ التعديل.':'تم تعديل الحركة وتحديث الرصيد.')}
   catch(e){toast(e.message==='neg'?'لا يمكن: الرصيد سيصبح بالسالب بعد التعديل.':'تعذّر تعديل الحركة. حاول مرة أخرى.',true)}W.busy=false;if(W.view==='home')loadRecent();if(W.view==='moves')loadAllMoves();render()}
 
 /* ===== photos (shared) ===== */
@@ -4419,7 +4421,7 @@ document.addEventListener('click',e=>{const t=e.target;
   if(v==='incsave'){const key=W.inc.key,k0=W.inc.k;const e0=(((D().stock||{})[key.split('|')[2]]||{}).am||{})[key.split('|')[1]];W.inc=null;amIncToggle(key,e0&&/^تالف/.test(e0.cond||'')?k0:'');return}
   if(v==='repall'){W.repAll=1;render();return}
   if(/^rep(done|re|send|del|adj|rcv|dmg|scr)(:\d+)?$/.test(v)){keepSheets();repGo(v);return}
-  if(v==='medit'){const m=W.byId[W.mvs];if(!m)return;W.me={q:m.q,q2:m.q2||0,pl:m.pl||'',pl2:m.pl2||'',bd:m.bd||'',bd2:m.bd2||'',who:m.who||'',sup:m.sup||'',inv:m.inv||'',d:m.d,note:m.note||'',keep:[...(m.ph||[])],ph:[]};render();return}
+  if(v==='medit'){const m=W.byId[W.mvs];if(!m)return;W.me={q:m.q,q2:m.q2||0,pl:m.pl||'',pl2:m.pl2||'',bd:m.bd||'',bd2:m.bd2||'',who:m.who||'',sup:m.sup||'',inv:m.inv||'',price:m.price!=null?String(m.price):'',d:m.d,note:m.note||'',keep:[...(m.ph||[])],ph:[]};render();return}
   if(v==='meback'){W.me=null;render();return}
   if(v==='mesave'){keepSheets();saveMvEdit();return}
   if(v==='iedit'){const it=D().items[W.id];W.ie={n:it.n,k:it.k==='e'?'e':'m',cat:it.cat||'',unit:it.unit||'',min:it.min??'',of:it.of||'',oc:false};render();return}
