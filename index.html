@@ -3608,7 +3608,8 @@ async function xlBuild(EX,plotSel){
   if(!units.length)throw new Error('empty');
   const plotKey=u=>String(u.plot||'').trim()||'بدون قطعة';
   const natNum=(a,b)=>String(a.number||'').localeCompare(String(b.number||''),'en',{numeric:true});
-  const plots=[...new Set(units.map(plotKey))].sort((a,b)=>a.localeCompare(b,'ar'));
+  const pCnt={};for(const u of units){const k=plotKey(u);pCnt[k]=(pCnt[k]||0)+1}
+  const plots=Object.keys(pCnt).sort((a,b)=>pCnt[b]-pCnt[a]||a.localeCompare(b,'ar')); /* الأكثر وحدات أولاً */
   const pName=p=>/^قطع/.test(p)?p:'قطعة '+p;
   const pShort=p=>{const t=String(p).split(/\s+/).find(w=>/\d/.test(w));return t||p};
   const TABC=['13254A','B08D57','7A8699','2F5D9E','8A5A12','11764B'];
@@ -3689,13 +3690,13 @@ async function xlBuild(EX,plotSel){
     X.ref={price:C(11)+6,paid:C(13)+6,rem:C(11)+7,ndate:C(13)+8,dreq:C(11)+10,dpaid:C(13)+10,drem:C(11)+11};X.s1=s1;X.s2=s2;X.n=n}
   /* ---- الصفحة الرئيسية (شكل صاحب المشروع) ---- */
   {const ws=sm;ws.properties.tabColor=ARGB(NAVY);setup(ws);ws.views=[{rightToLeft:true,showGridLines:false,state:'frozen',xSplit:2,ySplit:4,zoomScale:100}];
-    const cols=[['م',5],['رقم الوحدة',12],['الدور',16],['النشاط',12],['المساحة',10],['المالك',30],['المالك الثاني',28],['الهاتف',27],['تاريخ التعاقد',13],['السعر',14],['المدفوع',14],['المتبقي',14],['نسبة السداد',10],['عدد الأقساط',10],['أقساط متبقية',10],['أقرب مبلغ مستحق',13],['وديعة الصيانة',13],['المدفوع من الوديعة',13],['المتبقي من الوديعة',13]];
+    const cols=[['م',5],['رقم الوحدة',12],['الدور',16],['النشاط',12],['المساحة',10],['المالك',30],['المالك الثاني',28],['الهاتف',27],['تاريخ التعاقد',13],['السعر',13],['المدفوع',14],['المتبقي',14],['نسبة السداد',10],['عدد الأقساط',10],['أقساط متبقية',10],['أقرب مبلغ مستحق',14],['وديعة الصيانة',13],['المدفوع من الوديعة',13],['المتبقي من الوديعة',13]];
     cols.forEach(([_,w],i)=>ws.getColumn(i+1).width=w);
     ws.mergeCells(1,1,3,19);const t=ws.getCell(1,1);t.value=plotSel?'وحدات '+pName(plotSel):'وحدات البارون – كل القطع';t.font={name:FONT,size:26,bold:true,color:ARGB(NAVY)};t.alignment=CEN;
-    const H=ws.getRow(4);cols.forEach(([h],i)=>{const x=H.getCell(i+1);x.value=h;x.font={name:FONT,size:11,bold:true,color:ARGB('FFFFFF')};x.fill=HEAD;x.alignment=CEN;x.border=BOX});H.height=38;
+    const H=ws.getRow(4);cols.forEach(([h],i)=>{const x=H.getCell(i+1);x.value=h;x.font={name:FONT,size:11,bold:true,color:ARGB('FFFFFF')};x.fill=HEAD;x.alignment=CEN;x.border=BOX});H.height=30;
     const SUMC=[10,11,12,14,15,17,18,19];const multi=plots.length>1;
-    const tot=(r,label,spec)=>{for(let c=1;c<=19;c++){const x=ws.getCell(r,c);x.fill=BEIGE;x.border=TOPB;x.font={name:FONT,size:13,bold:true,color:ARGB(NAVY)};x.alignment=CEN;if([10,11,12,17,18,19].includes(c))x.numFmt=MONEY}
-      ws.getCell(r,1).value=label;for(const c of SUMC)ws.getCell(r,c).value={formula:spec(L(c))};ws.getCell(r,13).value={formula:`IFERROR(K${r}/J${r},0)`};ws.getCell(r,13).numFmt=PCT;ws.mergeCells(r,1,r,9);ws.getRow(r).height=38};
+    const tot=(r,label,spec,big)=>{for(let c=1;c<=19;c++){const x=ws.getCell(r,c);x.fill=BEIGE;x.border=TOPB;x.font=c<=9?{name:FONT,size:22,bold:true,color:ARGB('FFFFFF')}:{name:FONT,size:12,bold:true,color:ARGB(NAVY)};if(c<=9)x.fill=HEAD;x.alignment=CEN;if([10,11,12,17,18,19].includes(c))x.numFmt=MONEY}
+      ws.getCell(r,1).value=label;for(const c of SUMC)ws.getCell(r,c).value={formula:spec(L(c))};ws.getCell(r,13).value={formula:`IFERROR(K${r}/J${r},0)`};ws.getCell(r,13).numFmt=PCT;ws.mergeCells(r,1,r,9);ws.getRow(r).height=big?53:45};
     let r=5;const subs=[];
     for(const p of plots){const G=U.filter(x=>x.p===p);
       if(multi){ws.mergeCells(r,1,r,19);const b=ws.getCell(r,1);b.value=`${pName(p)}  —  ${G.length} ${G.length>=3&&G.length<=10?'وحدات':'وحدة'}`;b.font={name:FONT,size:14,bold:true,color:ARGB(NAVY)};b.alignment=RIG;for(let c=1;c<=19;c++){ws.getCell(r,c).fill=BAND;ws.getCell(r,c).border=BOX}ws.getRow(r).height=32;r++}
@@ -3706,12 +3707,12 @@ async function xlBuild(EX,plotSel){
         const fl0=String(u.floor||'').trim();
         const vals=[i+1,{text:X.no,hyperlink:`#${q}A1`},fl0?(fl0.includes('دور')?fl0:'الدور '+fl0):'-',String(u.activity||'').trim()||'-',u.area?String(u.area)+' م²':'-',String(u.owner||'').trim()||'-',String(u.owner2||'').trim()||'-',ph,dt(u.contract),
           {formula:`${q}${R.price}`},{formula:`${q}${R.paid}`},{formula:`${q}${R.rem}`},{formula:`IFERROR(K${r}/J${r},0)`},{formula:`COUNTIF(${B},"قسط*")`},{formula:`COUNTIFS(${B},"قسط*",${Fr},">0")`},{formula:`${q}${R.ndate}`},{formula:`${q}${R.dreq}`},{formula:`${q}${R.dpaid}`},{formula:`${q}${R.drem}`}];
-        vals.forEach((v,c0)=>{const c=c0+1,x=ws.getCell(r,c);x.value=v;x.font={name:FONT,size:12,bold:c===2||c===6,color:ARGB(c===2?'2F5D9E':[10,11,12].includes(c)?'008000':'222222'),underline:c===2||undefined};
+        vals.forEach((v,c0)=>{const c=c0+1,x=ws.getCell(r,c);x.value=v;x.font={name:FONT,size:12,bold:c===2,color:ARGB(c===2?'2F5D9E':[10,11,12,15,17,18,19].includes(c)?'008000':'222222'),underline:c===2||undefined};
           x.alignment=c===6||c===7?RIG:CEN;x.border=BOX;if(fl)x.fill=fl;
           if([10,11,12,17,18,19].includes(c))x.numFmt=MONEY;if(c===9||c===16)x.numFmt=DATE;if(c===13)x.numFmt=PCT});
         ws.getRow(r).height=38;r++});
       if(multi){tot(r,'إجمالي '+pName(p),col=>`SUM(${col}${r0}:${col}${r-1})`);subs.push(r);r+=2}else subs.push([r0,r-1])}
-    if(multi)tot(r,'الإجمالي الكلي',col=>subs.map(x=>col+x).join('+'));else{const [a,b]=subs[0];tot(r,'الإجمالي',col=>`SUM(${col}${a}:${col}${b})`)}
+    if(multi)tot(r,'الإجمالي الكلي',col=>subs.map(x=>col+x).join('+'),true);else{const [a,b]=subs[0];tot(r,'الإجمالي',col=>`SUM(${col}${a}:${col}${b})`,true)}
     ws.pageSetup.printTitlesRow='4:4'}
   /* ---- كل الأقساط: جزء لكل قطعة جنب بعض ---- */
   const BW=8,bc=k=>1+k*(BW+1),NB=plots.length,AL1=5;let AL2=AL1;
