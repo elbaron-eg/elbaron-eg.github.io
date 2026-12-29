@@ -1462,10 +1462,12 @@ html.shw #nav [data-view="home"],html.shw #nav [data-view="units"],html.shw #nav
 
 .rcm{width:min(720px,100%)}.rc-b{display:grid;gap:14px;background:var(--surface-2)}
 .rc-wrap{display:flex;justify-content:center;overflow:hidden}
-.rc-paper{width:794px;height:1123px;flex:none;background:#fff;color:#000;padding:76px 80px;font:500 24px/2.2 'Scheherazade New','Noto Naskh Arabic',Arial,serif;box-shadow:0 2px 10px rgba(0,0,0,.18);transform-origin:top center;direction:rtl;text-align:right}
-.rc-paper p{margin:0 0 6px}.rc-top{display:flex;justify-content:flex-start;font-weight:700}
-.rc-t{text-align:center;font:700 34px/1.6 'Scheherazade New','Noto Naskh Arabic',Arial,serif;text-decoration:underline;text-underline-offset:10px;text-decoration-thickness:2px;margin:34px 0}
-.rc-end{text-align:left;font-weight:700;margin-top:40px!important;padding-left:40px}
+/* 28 ديسمبر: الإيصال المعتمد — إطار كحلي، وكلام مختصر، وورقة واحدة دائماً (المقاس يُضبط في rcLay) */
+.rc-paper{--k:1.04;--h:1.87;--g:1;position:relative;overflow:hidden;width:794px;height:1123px;flex:none;background:#fff;color:#000;padding:70px 80.3px 0;font:500 calc(24px*var(--k))/var(--h) 'Scheherazade New','Noto Naskh Arabic',Arial,serif;box-shadow:0 2px 10px rgba(0,0,0,.18);transform-origin:top center;direction:rtl;text-align:right}
+.rc-paper::before,.rc-paper::after{content:'';position:absolute;pointer-events:none;inset:26px;border:4.5px solid #13254A}.rc-paper::after{inset:35px;border-width:1.2px}
+.rc-paper p{margin:0 0 calc(8px*var(--g));word-spacing:.02em;text-wrap:pretty;overflow-wrap:anywhere}.rc-paper .rc-gr{margin-top:calc(17px*var(--g))}html.rcwt .rcm .rc-paper>*{visibility:hidden}.rc-top{display:flex;justify-content:flex-start;font-weight:700}
+.rc-t{text-align:center;font:700 34px/1.6 'Scheherazade New','Noto Naskh Arabic',Arial,serif;text-decoration:underline;text-underline-offset:21px;text-decoration-thickness:2px;margin:24px 0 36px}
+.rc-paper .rc-end{text-align:left;font-weight:700;margin-top:calc(30px*var(--g));padding-left:40px}
 .rc-ln{display:inline-block;min-width:180px;border-bottom:1.5px dotted #333;height:1.1em;vertical-align:-4px}.rc-ln.s{min-width:110px}
 .rc-det .rc-st{margin:12px 0 2px;font-size:13px;color:var(--muted)}.rc-det{margin:0}
 .rc-set{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.rc-set summary{cursor:pointer;font-weight:700}
@@ -1636,7 +1638,7 @@ tr.click:hover .tlink,tr.click:focus-within .tlink{text-decoration:underline;tex
 #brandSub{font-size:max(11px,1em)}
 @media (max-width:430px){.top .brand #brandSub{display:none!important}.top .brand b{font-size:16px!important}}@media (max-width:370px){.top .brand .wm{display:none!important}}
 #rcptPrint{display:none}
-@media print{html.prc body>*:not(#rcptPrint){display:none!important}html.prc #rcptPrint{display:block}html.prc body{background:#fff!important}html.prc .rc-paper{box-shadow:none;transform:none!important;width:210mm;height:auto;min-height:0;padding:20mm 21mm}@page{size:A4;margin:0}}
+@media print{html.prc body>*:not(#rcptPrint){display:none!important}html.prc #rcptPrint{display:block}html.prc body{background:#fff!important}html.prc .rc-paper{box-shadow:none;transform:none!important;width:210mm;height:296.6mm;padding:70px 80px 0;break-after:avoid;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:0}}
 
 /* ===== اسم الشركة: الألف البرج (Z) ===== */
 html[data-bn=Z]{--nm:23px;--sb:11.5px}
@@ -4115,9 +4117,11 @@ function payCalc(u,pays,pid){const list=instList(u);const k=pays.findIndex(x=>x.
   const A0=alloc(list,pays.slice(0,k));const take=list.map(x=>{const t=(AL.P[x.id]||0)-(A0.P[x.id]||0);return t>0?{x,t,done:(AL.P[x.id]||0)>=num(x.amount)}:null}).filter(Boolean);
   const p=pays[k]||{};const over=Math.max(0,num(p.amount)-take.reduce((a,b)=>a+b.t,0));
   return {list,rn,ra,dn,pa,yn,ya,on,oa,ol,take,over,parts:AL.labels[pid]||[]}}
+/* 28 ديسمبر: مجموع ما وصل حتى هذه الدفعة (الدفعات مرتبة بالتاريخ) */
+function rcSum(pays,pid){let t=0;for(const x of pays){t+=num(x.amount);if(x.id===pid)break}return Math.round(t*100)/100}
 function paySnap(uid,pid,doc){const u0=S.units[uid],mt=isMaint(doc),u=u0&&mt?mUnit(u0):u0;if(!u||!(u.insts||[]).length)return null;
   const pays=S.payments.filter(x=>x.unitId===uid&&x.id!==pid&&isMaint(x)===mt).concat([{...doc,id:pid}]).sort(paySort);const R=payCalc(u,pays,pid);
-  return {at:Date.now(),rn:R.rn,ra:R.ra,dn:R.dn,pa:R.pa,yn:R.yn,ya:R.ya,on:R.on,oa:R.oa,ol:R.ol,over:R.over,parts:R.parts,take:R.take.map(r=>({l:r.x.label,due:r.x.due||'',t:r.t,done:r.done}))}}
+  return {at:Date.now(),tot:rcSum(pays,pid),rn:R.rn,ra:R.ra,dn:R.dn,pa:R.pa,yn:R.yn,ya:R.ya,on:R.on,oa:R.oa,ol:R.ol,over:R.over,parts:R.parts,take:R.take.map(r=>({l:r.x.label,due:r.x.due||'',t:r.t,done:r.done}))}}
 /* 11 ديسمبر: تاريخ الدفعة لا يكون بعد اليوم ولا قبل 2000 (لو اتغيّر أو دفعة جديدة) */
 function payDateErr(){const d=W.date||'';if(!d)return '';if(W.mode==='edit'&&((S.payments.find(x=>x.id===W.id)||S.payVoid?.find?.(x=>x.id===W.id)||{}).date||'')===d)return '';if(d>nowISO())return 'تاريخ الدفعة بعد اليوم. راجع التاريخ.';if(d<'2000-01-01')return 'راجع سنة تاريخ الدفعة.';return ''}
 async function savePay(){if(roBlock())return;
@@ -4182,9 +4186,9 @@ function rcPl(R,u){return R.pl==null?String((u&&u.plot)||'').replace(/^\s*قطع
 function rcSet(){try{const o=JSON.parse(localStorage.getItem('aq_rcpt')||'{}')||{};delete o.rn;delete o.rid;return o}catch(e){return {}}}
 const RC_TMP={rn:1,rid:1,pl:1,dt:1,pn:1,fr:1};/* بيانات لا تُحفظ: تبدأ فارغة في كل إيصال */
 function rcData(pid){const p=S.payments.find(x=>x.id===pid);if(!p)return null;const u=S.units[p.unitId];if(!u)return {p};const mt=isMaint(p),c=mt?((S.C[u.id]||{}).mc||{}):(S.C[u.id]||{});
-  const Z=p.snap;if(Z&&Z.take){let sp={yn:Z.yn||0,ya:Z.ya||0,on:Z.on||0,oa:Z.oa||0,ol:Z.ol||[],rn:Z.rn||0};if(Z.yn==null){try{const L=payCalc(mt?mUnit(u):u,S.payments.filter(x=>x.unitId===u.id&&isMaint(x)===mt).slice().sort(paySort),pid);if(L.rn+L.yn+L.on===(Z.rn||0))sp={yn:L.yn,ya:L.ya,on:L.on,oa:L.oa,ol:L.ol,rn:L.rn}}catch(e){}}return {p,u,c,mt,snap:1,parts:Z.parts||[],...sp,ra:Z.ra||0,dn:Z.dn||0,pa:Z.pa||[],take:Z.take.map(r=>({x:{label:r.l,due:r.due},t:r.t,done:r.done})),over:Z.over||0,hasList:true};}
+  const Z=p.snap;if(Z&&Z.take){let sp={yn:Z.yn||0,ya:Z.ya||0,on:Z.on||0,oa:Z.oa||0,ol:Z.ol||[],rn:Z.rn||0};if(Z.yn==null){try{const L=payCalc(mt?mUnit(u):u,S.payments.filter(x=>x.unitId===u.id&&isMaint(x)===mt).slice().sort(paySort),pid);if(L.rn+L.yn+L.on===(Z.rn||0))sp={yn:L.yn,ya:L.ya,on:L.on,oa:L.oa,ol:L.ol,rn:L.rn}}catch(e){}}return {p,u,c,mt,snap:1,tot:Z.tot==null?rcSum(S.payments.filter(x=>x.unitId===u.id&&isMaint(x)===mt).slice().sort(paySort),pid):Z.tot,parts:Z.parts||[],...sp,ra:Z.ra||0,dn:Z.dn||0,pa:Z.pa||[],take:Z.take.map(r=>({x:{label:r.l,due:r.due},t:r.t,done:r.done})),over:Z.over||0,hasList:true};}
   const pays=S.payments.filter(x=>x.unitId===u.id&&isMaint(x)===mt).slice().sort(paySort);const R=payCalc(mt?mUnit(u):u,pays,pid);
-  return {p,u,c,mt,parts:(c.labels||{})[pid]||R.parts,rn:R.rn,ra:R.ra,dn:R.dn,pa:R.pa,yn:R.yn,ya:R.ya,on:R.on,oa:R.oa,ol:R.ol,take:R.take,over:R.over,hasList:R.list.length>0}}
+  return {p,u,c,mt,tot:rcSum(pays,pid),parts:(c.labels||{})[pid]||R.parts,rn:R.rn,ra:R.ra,dn:R.dn,pa:R.pa,yn:R.yn,ya:R.ya,on:R.on,oa:R.oa,ol:R.ol,take:R.take,over:R.over,hasList:R.list.length>0}}
 const isDown=x=>/مقدم/.test(String(x&&x.label||''));
 /* "باقي المقدم + 3 أقساط" */
 /* 9 ديسمبر: القسط المدفوع منه جزء يُكتب «باقي قسط 3» ولا يُعد مع الأقساط الباقية */
@@ -4215,27 +4219,33 @@ function rcForAuto(D,R,u,it,ov){return `${D.mt?(it?esc(it)+' الخاصة ':'د�
 function rcForPlain(pid){const D=rcData(pid);if(!D||!D.u)return '';const R=RC||{};const it=D.hasList?rcInstText((D.parts||[]).filter(x=>!x.over)):'';const ov=D.hasList?(D.parts||[]).reduce((t,x)=>t+(x.over?num(x.over):0),0):0;const d=document.createElement('div');d.innerHTML=rcForAuto(D,R,D.u,it,ov).replace(/<span class="rc-ln[^"]*"><\/span>/g,'......');return d.textContent.replace(/[\u2066-\u2069]/g,'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c))}
 function rcPaper(pid){const D=rcData(pid);if(!D)return '';const {p,u}=D;const st=rcSet();const R=RC||{};const ln=v=>v?esc(v):'<span class="rc-ln"></span>';
   if(!u)return '<div class="rc-paper"><p>الوحدة الخاصة بهذه الدفعة ممسوحة.</p></div>';
-  const it=D.hasList?rcInstText((D.parts||[]).filter(x=>!x.over)):'';const ov=D.hasList?(D.parts||[]).reduce((t,x)=>t+(x.over?num(x.over):0),0):0;/* 13 ديسمبر (المشكلة 65): الافتراضي تاريخ الدفعة */const rd=R.dm==='w'?(R.dt||''):R.dm==='t'?TODAY:(p.date||'');const rname=R.rn,pname=R.pnm==='w'?R.pn:u.owner;
-  return `<div class="rc-paper" dir="rtl"><div class="rc-top"><span>التاريخ: ${rd?AR_D(rd.split('-').join('/')):'<span class="rc-ln s"></span>'}</span></div>
+  const it=D.hasList?rcInstText((D.parts||[]).filter(x=>!x.over)):'';const ov=D.hasList?(D.parts||[]).reduce((t,x)=>t+(x.over?num(x.over):0),0):0;/* 13 ديسمبر (المشكلة 65): الافتراضي تاريخ الدفعة */const rd=R.dm==='w'?(R.dt||''):R.dm==='t'?TODAY:(p.date||'');const rname=R.rn,two=R.pnm!=='w'&&rcTwo(u),pname=R.pnm==='w'?R.pn:rcOwn(u);
+  return rcNb(`<div class="rc-paper" dir="rtl"><div class="rc-top"><span>التاريخ: ${rd?AR_D(rd.split('-').join('/')):'<span class="rc-ln s"></span>'}</span></div>
    <h3 class="rc-t">${p.method&&p.method!=='نقدي'?'إيصال استلام مبلغ':'إيصال استلام نقدية'}</h3>
    <p>استلمت أنا / ${ln(rname)}</p><p>رقم قومي / ${ln(R.rid?AR_D(R.rid):'')}</p>
-   <p>مبلغ وقدره (${arAmt(p.amount)}) ${arMoney(p.amount)} فقط لا غير${p.method&&p.method!=='نقدي'?' عن طريق '+esc(p.method):''}</p>
-   <p>من ${R.ttl==='f'?'السيدة':'السيد'} / ${ln(pname)}</p>
+   <p class="rc-gr">مبلغ وقدره (${arAmt(p.amount)}) ${arMoney(p.amount)} فقط لا غير${p.method&&p.method!=='نقدي'?' عن طريق '+esc(p.method):''}.</p>
+   <p>من ${two?'السادة':R.ttl==='f'?'السيدة':'السيد'} / ${ln(pname)}</p>
    <p>وذلك نظير ${R.frm==='w'?(String(R.fr||'').trim()?esc(rcAr(String(R.fr).trim().replace(/[.。]\s*$/,''))):'<span class="rc-ln"></span>'):rcForAuto(D,R,u,it,ov)}.</p>
-   ${D.hasList?(D.mt?(D.ra>0?`<p>ومتبقي من وديعة الصيانة مبلغ ${arAmt(D.ra)} (${arWords(D.ra)} جنيه مصري فقط لا غير).</p>`:'<p>وبذلك تم سداد كامل وديعة الصيانة.</p>'):(D.ra>0?`<p>${rcRemText(D)}</p>`:'<p>وبذلك تم سداد كامل ثمن الوحدة.</p>')):''}
-   <p class="rc-end">وهذا إيصال منا بذلك</p></div>`}
-function rcRemText(D){const w=v=>`${arAmt(v)} (${arWords(v)} جنيه مصري فقط لا غير)`;
-  const cnt=n=>n===1?'قسط واحد بمبلغ':n===2?'قسطان بإجمالي مبلغ':'عدد '+AR_D(n)+(n<=10?' أقساط':' قسطاً')+' بإجمالي مبلغ';
-  const ycnt=n=>n===1?'دفعة سنوية واحدة بمبلغ':n===2?'دفعتان سنويتان بإجمالي مبلغ':'عدد '+AR_D(n)+(n<=10?' دفعات سنوية':' دفعة سنوية')+' بإجمالي مبلغ';
-  const ocnt=n=>n===1?'دفعة واحدة بمبلغ':n===2?'دفعتان بإجمالي مبلغ':'عدد '+AR_D(n)+(n<=10?' دفعات':' دفعة')+' بإجمالي مبلغ';
-  const pa=D.pa||[],ya=D.ya||0,oa=D.oa||0,ia=D.ra-D.dn-pa.reduce((t,x)=>t+x.r,0)-ya-oa;
-  const L=[D.dn?`من المقدم مبلغ ${w(D.dn)}`:'',...pa.map(x=>`من ${esc(rcIName(x.l))} مبلغ ${w(x.r)}`),D.rn?`${cnt(D.rn)} ${w(ia)}`:'',D.yn?`${ycnt(D.yn)} ${w(ya)}`:'',D.on?`${D.on===1&&(D.ol||[])[0]?esc(String(D.ol[0]))+' بمبلغ':ocnt(D.on)} ${w(oa)}`:''].filter(Boolean);
-  return `ومتبقي ${L.join('، و')}.`}
+   <p class="rc-gr">وبذلك يكون إجمالي الواصل${D.mt?' من وديعة الصيانة':''}${p.date?' حتى '+AR_D(p.date.split('-').join('/')):''} مبلغ ${arAmt(D.tot)} (${arMoney(D.tot)} فقط لا غير).</p>
+   ${D.hasList?`<p>${D.ra>0?rcRemText(D):D.mt?'وتم سداد كامل وديعة الصيانة.':'وتم سداد كامل ثمن الوحدة.'}</p>`:''}
+   <p class="rc-end">وهذا إيصال منا بذلك.</p></div>`)}
+/* 28 ديسمبر: المتبقي جملة واحدة بإجمالي واحد */
+function rcRemText(D){const c=(n,one,two,few,many)=>n===1?one:n===2?two:AR_D(n)+' '+(n<=10?few:many);
+  const w=`${arAmt(D.ra)} (${arMoney(D.ra)} فقط لا غير).`;if(D.mt)return `ومتبقي من وديعة الصيانة مبلغ ${w}`;
+  const L=[D.dn?'باقي المقدم':'',...(D.pa||[]).map(x=>'باقي '+esc(rcIName(x.l))),D.rn?c(D.rn,'قسط واحد','قسطان','أقساط','قسطًا'):'',D.yn?c(D.yn,'دفعة سنوية واحدة','دفعتان سنويتان','دفعات سنوية','دفعة سنوية'):'',D.on?(D.on===1&&(D.ol||[])[0]?esc(String(D.ol[0])):c(D.on,'دفعة واحدة','دفعتان','دفعات','دفعة')):''].filter(Boolean);
+  if(!L.length)return `ومتبقي مبلغ ${w}`;const one=L.length===1&&(D.dn||(D.pa||[]).length||D.rn+D.yn+D.on===1);
+  return `ومتبقي ${/^[٠-٩]/.test(L[0])?'عدد ':''}${L.join(' و')} ${one?'بمبلغ':'بإجمالي مبلغ'} ${w}`}
+/* الوحدة ذات المالكين: «من السادة» والاسمان */
+const rcTwo=u=>!!(String((u&&u.owner)||'').trim()&&String((u&&u.owner2)||'').trim());
+/* في الإيصال: «الاسم الأول و الاسم الثاني» بمسافة بعد الواو، والواو لا تنفصل عن أول الاسم الثاني في آخر السطر */
+const rcOwn=u=>rcTwo(u)?String(u.owner).trim()+' و\u00a0'+String(u.owner2).trim():ownNames(u);
+/* كلمات لا تنفصل عن بعضها في آخر السطر */
+const rcNb=h=>h.replace(/\.\s*\.(?=<\/p>)/g,'.').replace(/فقط لا غير/g,'فقط\u00a0لا\u00a0غير').replace(/مبلغ (?=[٠-٩])/g,'مبلغ\u00a0').replace(/قطعة (?=[٠-٩])/g,'قطعة\u00a0');
 function rcSetHTML(){const R=RC||{};const u=(()=>{const p=S.payments.find(x=>x.id===R.id);return p&&S.units[p.unitId]})()||{};
   return `<label class="field"><span>اسم المستلم</span><input class="inp" data-rc="rn" value="${esc(R.rn||'')}" placeholder="اتركه فارغاً للكتابة باليد" aria-label="اسم المستلم"></label>
      <div class="field"><span>اسم الدافع</span><div class="seg" role="group" aria-label="اسم الدافع"><button type="button" data-rcm="pnm:c" aria-pressed="${R.pnm!=='w'}">اسم العميل</button><button type="button" data-rcm="pnm:w" aria-pressed="${R.pnm==='w'}">كتابة الاسم</button></div>
-     ${R.pnm!=='w'?`<div class="rc-fix">${u.owner?esc(u.owner):'<span class="hint">لا يوجد اسم عميل مسجَّل لهذه الوحدة</span>'}</div>`:`<input class="inp" data-rc="pn" value="${esc(R.pn||'')}" placeholder="اتركه فارغاً للكتابة باليد" aria-label="اسم الدافع">`}</div>
-     <div class="field"><span>اسم الدافع يُكتب بعد</span><div class="seg" role="group" aria-label="اسم الدافع يُكتب بعد"><button type="button" data-rcm="ttl:m" aria-pressed="${R.ttl!=='f'}">السيد</button><button type="button" data-rcm="ttl:f" aria-pressed="${R.ttl==='f'}">السيدة</button></div></div>
+     ${R.pnm!=='w'?`<div class="rc-fix">${rcOwn(u)?esc(rcOwn(u)):'<span class="hint">لا يوجد اسم عميل مسجَّل لهذه الوحدة</span>'}</div>`:`<input class="inp" data-rc="pn" value="${esc(R.pn||'')}" placeholder="اتركه فارغاً للكتابة باليد" aria-label="اسم الدافع">`}</div>
+     ${R.pnm!=='w'&&rcTwo(u)?'':`<div class="field"><span>اسم الدافع يُكتب بعد</span><div class="seg" role="group" aria-label="اسم الدافع يُكتب بعد"><button type="button" data-rcm="ttl:m" aria-pressed="${R.ttl!=='f'}">السيد</button><button type="button" data-rcm="ttl:f" aria-pressed="${R.ttl==='f'}">السيدة</button></div></div>`}
      <label class="field"><span>الرقم القومي للمستلم</span><input class="inp" data-rc="rid" inputmode="numeric" value="${esc(R.rid||'')}" placeholder="اتركه فارغاً للكتابة باليد"></label>
      <div class="field"><span>الكلام بعد «وذلك نظير»</span><div class="seg" role="group" aria-label="الكلام بعد وذلك نظير"><button type="button" data-rcm="frm:a" aria-pressed="${R.frm!=='w'}">تلقائي</button><button type="button" data-rcm="frm:w" aria-pressed="${R.frm==='w'}">كتابة الكلام</button></div>
      ${R.frm==='w'?`<textarea class="inp" data-rc="fr" rows="4" dir="rtl" aria-label="الكلام بعد وذلك نظير" placeholder="مثال: المقدم الخاص بالمحل رقم 12 قطعة 29">${esc(R.fr||'')}</textarea><span class="hint">يُكتب في الإيصال بعد «وذلك نظير» كما هو.</span>`:''}</div>
@@ -4270,12 +4280,20 @@ function renderRcpt(){if(!RC)return;const p=S.payments.find(x=>x.id===RC.id);if(
    ${RC.mode==='d'?`<div class="m-b rc-b">${rcDetails(RC.id)}</div>
    <div class="m-f">${can?(RC.del?`<div class="confirm">حذف دفعة ${fmt(p.amount)} جنيه${S.units[p.unitId]&&S.units[p.unitId].owner?' من '+esc(S.units[p.unitId].owner):''}؟ <button class="btn sm danger" data-act="rc-del-yes">${ic.trash} حذف</button><button class="btn sm ghost" data-act="rc-del-no">لا</button></div>`:`<button class="btn navy" data-act="rc-make">${PRINT_IC} طباعة إيصال استلام</button><button class="btn" data-act="rc-edit">تعديل الدفعة</button>${uBtn}<span class="sp"></span><button class="btn ghost" data-act="rc-del" style="color:var(--late)">${ic.trash} حذف الدفعة</button>`):`${uBtn}<span class="sp"></span><button class="btn navy" data-act="rc-make">${PRINT_IC} طباعة إيصال استلام</button>`}</div></div></div>`:`<div class="m-b rc-b"><div class="rc-wrap">${rcPaper(RC.id)}</div>
     <details class="rc-set" ${RC.set?'open':''}><summary>بيانات الإيصال</summary><div class="rc-sg">${rcSetHTML()}</div></details></div>
-   <div class="m-f">${RC.direct?'':`<button class="btn" data-act="rc-back">${ic.back} رجوع للتفاصيل</button>`}<span class="sp"></span><button class="btn gold" data-act="rc-print">طباعة الإيصال</button></div></div></div>`}`;if(RC.mode==='r'){rcFont();rcFit()}}
+   <div class="m-f">${RC.direct?'':`<button class="btn" data-act="rc-back">${ic.back} رجوع للتفاصيل</button>`}<span class="sp"></span><button class="btn gold" data-act="rc-print">طباعة الإيصال</button></div></div></div>`}`;rcFont();if(RC.mode==='r')rcFit();rcFontFit()}
+/* الخط يُجهَّز من تفاصيل الدفعة. لو فُتح الإيصال قبل وصوله، تظهر الورقة بإطارها ثم الكلام مرة واحدة بلا حركة */
+function rcFontFit(){const H=document.documentElement,F=document.fonts;if(rcFontFit.ok||!F||!F.load)return;const l=document.getElementById('fNaskh'),show=()=>{clearTimeout(rcFontFit.t);H.classList.remove('rcwt');if(RC&&RC.mode==='r')rcFit()};
+  if(!rcFontFit.no){H.classList.add('rcwt');clearTimeout(rcFontFit.t);rcFontFit.t=setTimeout(()=>{rcFontFit.no=1;show()},1500)}
+  const go=()=>Promise.all([F.load("500 24px 'Scheherazade New'",'س'),F.load("700 24px 'Scheherazade New'",'س')]).then(a=>{if(a[0].length){rcFontFit.ok=1;show()}},()=>{});
+  if(rcFontFit.on){go();return}rcFontFit.on=1;go();if(l){l.addEventListener('load',go,{once:true});l.addEventListener('error',()=>{rcFontFit.no=1;show()},{once:true})}}
 function rcFont(){if(document.getElementById('fNaskh'))return;const l=document.createElement('link');l.id='fNaskh';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@500;700&display=swap';document.head.appendChild(l)}
-function rcFit(){const w=document.querySelector('.rcm .rc-wrap');if(!w)return;const pp=w.querySelector('.rc-paper');if(!pp)return;const s=Math.min(1,w.clientWidth/794);pp.style.transform='scale('+s+')';w.style.height=Math.ceil(1123*s)+'px'}
+/* 28 ديسمبر: يقرّب السطور ثم يصغّر الخط حتى تكفي ورقة واحدة ويبقى مكان الختم والتوقيع (4 سم على الأقل) */
+function rcLay(pp){const e=pp.querySelector('.rc-end');if(!e)return;let k=1.04,h=1.87,g=1;const set=()=>{pp.style.setProperty('--k',k.toFixed(2));pp.style.setProperty('--h',h.toFixed(2));pp.style.setProperty('--g',g.toFixed(2));return e.offsetTop+e.offsetHeight<=935};
+  for(let i=0;i<120&&!set();i++){if(k>1.001)k-=.01;else if(g>.56)g-=.05;else if(h>1.7)h-=.01;else if(k>.6)k-=.01;else break}}
+function rcFit(){const w=document.querySelector('.rcm .rc-wrap');if(!w)return;const pp=w.querySelector('.rc-paper');if(!pp)return;rcLay(pp);const s=Math.min(1,w.clientWidth/794);pp.style.transform='scale('+s+')';w.style.height=Math.ceil(1123*s)+'px'}
 addEventListener('resize',()=>{if(RC&&RC.mode==='r')rcFit()});
-function rcPrint(){if(!RC)return;let d=document.getElementById('rcptPrint');if(!d){d=document.createElement('div');d.id='rcptPrint';document.body.appendChild(d)}d.innerHTML=rcPaper(RC.id);document.documentElement.classList.add('prc');
-  const done=()=>{document.documentElement.classList.remove('prc');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);const go=()=>setTimeout(()=>window.print(),60);try{Promise.race([document.fonts.load("500 24px 'Scheherazade New'"),new Promise(r=>setTimeout(r,2500))]).then(go,go)}catch(x){go()}}
+function rcPrint(){if(!RC)return;let d=document.getElementById('rcptPrint');if(!d){d=document.createElement('div');d.id='rcptPrint';document.body.appendChild(d)}const copy=()=>{const o=document.querySelector('.rcm .rc-paper');if(o)rcLay(o);d.innerHTML=rcPaper(RC.id);const n=d.querySelector('.rc-paper');if(o&&n)for(const v of ['--k','--h','--g'])n.style.setProperty(v,o.style.getPropertyValue(v))};copy();document.documentElement.classList.add('prc');
+  const done=()=>{document.documentElement.classList.remove('prc');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);const go=()=>{if(RC)copy();setTimeout(()=>window.print(),60)};try{Promise.race([Promise.all([document.fonts.load("500 24px 'Scheherazade New'",'س'),document.fonts.load("700 24px 'Scheherazade New'",'س')]),new Promise(r=>setTimeout(r,2500))]).then(go,go)}catch(x){go()}}
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.rc||!RC)return;if(RC_TMP[t.dataset.rc])RC[t.dataset.rc]=t.value;else{const st=rcSet();st[t.dataset.rc]=t.value;try{localStorage.setItem('aq_rcpt',JSON.stringify(st))}catch(x){}}const pp=document.querySelector('.rcm .rc-paper');if(pp){pp.outerHTML=rcPaper(RC.id);rcFit()}if(t.dataset.rc==='rn'){const w=document.querySelector('.rcm .rc-warn');if(w)w.hidden=!!t.value.trim()}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="rc-set-open"]');if(!b||!RC)return;e.stopPropagation();RC.set=true;const d=document.querySelector('.rcm .rc-set');if(d){d.open=true;const i=d.querySelector('[data-rc="rn"]');if(i){d.scrollIntoView({block:'nearest',behavior:'smooth'});setTimeout(()=>i.focus({preventScroll:true}),250)}}},true);
 
